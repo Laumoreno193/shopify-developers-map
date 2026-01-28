@@ -1,0 +1,1288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Report: Shopify App Developers by Country</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #EDF3F4;
+            color: #171330;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #576CA8 0%, #2E265F 100%);
+            color: white;
+            padding: 15px 30px;
+            box-shadow: 0 2px 10px rgba(46,38,95,0.2);
+        }
+        .header h1 { font-size: 1.6em; margin-bottom: 3px; }
+        .header p { opacity: 0.9; font-size: 0.9em; }
+
+        /* Global filter bar */
+        .filter-bar {
+            background: white;
+            padding: 12px 30px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            flex-wrap: wrap;
+        }
+        .filter-bar-label {
+            font-size: 0.85em;
+            color: #666;
+            margin-right: 5px;
+        }
+        .filter-bar-buttons {
+            display: flex;
+            gap: 8px;
+        }
+        .filter-bar .filter-btn {
+            display: inline-block;
+            width: auto;
+            padding: 8px 16px;
+            margin: 0;
+            border: 2px solid #e0e0e0;
+            border-radius: 20px;
+            background: white;
+            cursor: pointer;
+            font-size: 0.85em;
+            transition: all 0.2s;
+        }
+        .filter-bar .filter-btn:hover {
+            border-color: #576CA8;
+            background: #EDF3F4;
+        }
+        .filter-bar .filter-btn.active {
+            border-color: #576CA8;
+            background: linear-gradient(135deg, #576CA8 0%, #2E265F 100%);
+            color: white;
+        }
+        .filter-bar .filter-btn .count {
+            margin-left: 6px;
+            font-weight: bold;
+        }
+
+        .container {
+            display: flex;
+            height: calc(100vh - 120px);
+        }
+
+        #map {
+            flex: 1;
+            background: #ffffff;
+        }
+
+        .sidebar {
+            width: 280px;
+            background: white;
+            padding: 15px;
+            overflow-y: auto;
+            box-shadow: -2px 0 10px rgba(0,0,0,0.1);
+        }
+
+        .stats-section {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+        .stats-section h3 {
+            font-size: 0.85em;
+            color: #666;
+            margin-bottom: 10px;
+        }
+        .stat-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+        .stat-box {
+            text-align: center;
+            padding: 10px;
+            background: white;
+            border-radius: 8px;
+        }
+        .stat-number {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #576CA8;
+        }
+        .stat-label {
+            font-size: 0.75em;
+            color: #888;
+        }
+
+        .ranking-section {
+            margin-top: 15px;
+        }
+        .ranking-section h3 {
+            font-size: 0.85em;
+            color: #666;
+            margin-bottom: 10px;
+        }
+        .ranking-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #eee;
+            font-size: 0.9em;
+        }
+        .ranking-item:last-child { border-bottom: none; }
+        .ranking-pos {
+            width: 25px;
+            color: #999;
+            font-weight: 500;
+        }
+        .ranking-name { flex: 1; }
+        .ranking-count {
+            font-weight: bold;
+            color: #576CA8;
+        }
+
+        .legend {
+            margin-top: 20px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+        .legend h4 {
+            font-size: 0.8em;
+            color: #666;
+            margin-bottom: 10px;
+        }
+        .legend-items {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.8em;
+            color: #666;
+        }
+        .legend-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+
+        /* Map styles */
+        .leaflet-container {
+            background: #ffffff !important;
+        }
+
+        /* Hide Leaflet attribution for cleaner look */
+        .leaflet-control-attribution {
+            background: rgba(255,255,255,0.7) !important;
+            font-size: 10px !important;
+        }
+
+        @media (max-width: 768px) {
+            .container { flex-direction: column; }
+            .sidebar { width: 100%; height: 50%; }
+            #map { height: 50%; }
+        }
+
+        /* Tables section */
+        .tables-section {
+            padding: 40px 30px;
+            background: #E2EFF3;
+        }
+        .tables-section h2 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 1.6em;
+        }
+        .tables-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 25px;
+            max-width: 1500px;
+            margin: 0 auto;
+        }
+        .table-card table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .table-card th:first-child,
+        .table-card td:first-child {
+            width: 25px;
+        }
+        .table-card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+            overflow: hidden;
+        }
+        .table-card h3 {
+            background: linear-gradient(135deg, #576CA8 0%, #2E265F 100%);
+            color: white;
+            padding: 12px 15px;
+            margin: 0;
+            font-size: 0.95em;
+        }
+        .table-card th, .table-card td {
+            padding: 6px 10px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+            font-size: 0.8em;
+        }
+        .table-card th {
+            background: #f8f9fa;
+            font-weight: 600;
+            color: #666;
+            font-size: 0.7em;
+            text-transform: uppercase;
+        }
+        .table-card tr:last-child td {
+            border-bottom: none;
+        }
+        .table-card tr:hover {
+            background: #f8f9fa;
+        }
+        .table-card .rank {
+            color: #999;
+            font-weight: 500;
+        }
+        .table-card .count {
+            font-weight: bold;
+            color: #576CA8;
+            text-align: right;
+            white-space: nowrap;
+        }
+        .table-card .pct {
+            color: #888;
+            text-align: right;
+            white-space: nowrap;
+            font-size: 0.9em;
+        }
+
+        /* Regional sections with map */
+        .region-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            max-width: 1400px;
+            margin: 0 auto 25px auto;
+            align-items: stretch;
+        }
+        .region-section .table-card {
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+        }
+        .region-section .table-card table {
+            flex: 1;
+        }
+        .mini-map-card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+        .mini-map-card h3 {
+            background: linear-gradient(135deg, #576CA8 0%, #2E265F 100%);
+            color: white;
+            padding: 12px 15px;
+            margin: 0;
+            font-size: 0.95em;
+        }
+        .mini-map {
+            flex: 1;
+            min-height: 350px;
+            background: #ffffff;
+        }
+        @media (max-width: 900px) {
+            .region-section {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Event Locations Section */
+        .events-section {
+            padding: 40px 30px;
+            background: linear-gradient(180deg, #E2EFF3 0%, #EDF3F4 100%);
+        }
+        .events-section h2 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 1.6em;
+        }
+        .events-section .section-subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 0.95em;
+        }
+        .tiers-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 25px;
+            max-width: 1400px;
+            margin: 0 auto 30px auto;
+        }
+        .tier-card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            overflow: hidden;
+            transition: transform 0.2s;
+        }
+        .tier-card:hover {
+            transform: translateY(-3px);
+        }
+        .tier-card.tier-1 .tier-header {
+            background: linear-gradient(135deg, #F8CA71 0%, #e6a83a 100%);
+            color: #171330;
+        }
+        .tier-card.tier-2 .tier-header {
+            background: linear-gradient(135deg, #576CA8 0%, #2E265F 100%);
+        }
+        .tier-card.tier-3 .tier-header {
+            background: linear-gradient(135deg, #B3CABD 0%, #8aa896 100%);
+            color: #171330;
+        }
+        .tier-header {
+            color: white;
+            padding: 15px 20px;
+        }
+        .tier-header h3 {
+            margin: 0 0 5px 0;
+            font-size: 1.1em;
+        }
+        .tier-header p {
+            margin: 0;
+            opacity: 0.9;
+            font-size: 0.85em;
+        }
+        .tier-content {
+            padding: 20px;
+        }
+        .city-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            margin-bottom: 10px;
+        }
+        .city-item:last-child {
+            margin-bottom: 0;
+        }
+        .city-info {
+            flex: 1;
+        }
+        .city-name {
+            font-weight: 600;
+            color: #333;
+            font-size: 1em;
+        }
+        .city-country {
+            color: #888;
+            font-size: 0.85em;
+        }
+        .city-stats {
+            text-align: right;
+        }
+        .city-devs {
+            font-weight: bold;
+            color: #576CA8;
+            font-size: 1.1em;
+        }
+        .city-devs-label {
+            color: #888;
+            font-size: 0.75em;
+        }
+        .event-summary {
+            max-width: 1000px;
+            margin: 30px auto 0 auto;
+            background: white;
+            border-radius: 12px;
+            padding: 25px 30px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        }
+        .event-summary h3 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.1em;
+        }
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+        .summary-item {
+            text-align: center;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+        .summary-number {
+            font-size: 2em;
+            font-weight: bold;
+            color: #576CA8;
+        }
+        .summary-label {
+            color: #666;
+            font-size: 0.85em;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Shopify App Developers</h1>
+        <p>Global Distribution by Country</p>
+    </div>
+
+    <div class="filter-bar">
+        <span class="filter-bar-label">Filter by reviews (applies to entire report):</span>
+        <div class="filter-bar-buttons">
+            <button class="filter-btn active" onclick="setFilter('all')" id="btn-all">
+                All<span class="count">9,927</span>
+            </button>
+            <button class="filter-btn" onclick="setFilter('reviewed')" id="btn-reviewed">
+                ≥1 review<span class="count">5,682</span>
+            </button>
+            <button class="filter-btn" onclick="setFilter('top')" id="btn-top">
+                >50 reviews<span class="count">1,116</span>
+            </button>
+        </div>
+    </div>
+
+    <div class="container">
+        <div id="map"></div>
+
+        <div class="sidebar">
+            <div class="stats-section">
+                <h3>Statistics</h3>
+                <div class="stat-grid">
+                    <div class="stat-box">
+                        <div class="stat-number" id="stat-devs">9,927</div>
+                        <div class="stat-label">Developers</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-number" id="stat-countries">114</div>
+                        <div class="stat-label">Countries</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="ranking-section">
+                <h3>Top 15 Countries</h3>
+                <div id="ranking"></div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Regional Sections -->
+    <div class="tables-section">
+        <h2>Regional Developer Distribution</h2>
+
+        <!-- Europe Section -->
+        <div class="region-section">
+            <div class="table-card">
+                <h3>Top Countries in Europe</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Country</th>
+                            <th>Developers</th>
+                            <th>%</th>
+                        </tr>
+                    </thead>
+                    <tbody id="table-europe">
+                        <tr><td class="rank">1</td><td>United Kingdom</td><td class="count">639</td><td class="pct">23.7%</td></tr>
+<tr><td class="rank">2</td><td>Germany</td><td class="count">320</td><td class="pct">11.9%</td></tr>
+<tr><td class="rank">3</td><td>France</td><td class="count">248</td><td class="pct">9.2%</td></tr>
+<tr><td class="rank">4</td><td>Netherlands</td><td class="count">195</td><td class="pct">7.2%</td></tr>
+<tr><td class="rank">5</td><td>Spain</td><td class="count">138</td><td class="pct">5.1%</td></tr>
+<tr><td class="rank">6</td><td>Italy</td><td class="count">120</td><td class="pct">4.5%</td></tr>
+<tr><td class="rank">7</td><td>Poland</td><td class="count">83</td><td class="pct">3.1%</td></tr>
+<tr><td class="rank">8</td><td>Romania</td><td class="count">82</td><td class="pct">3.0%</td></tr>
+<tr><td class="rank">9</td><td>Sweden</td><td class="count">82</td><td class="pct">3.0%</td></tr>
+<tr><td class="rank">10</td><td>Lithuania</td><td class="count">80</td><td class="pct">3.0%</td></tr>
+<tr><td class="rank">11</td><td>Denmark</td><td class="count">80</td><td class="pct">3.0%</td></tr>
+<tr><td class="rank">12</td><td>Ukraine</td><td class="count">62</td><td class="pct">2.3%</td></tr>
+<tr><td class="rank">13</td><td>Switzerland</td><td class="count">53</td><td class="pct">2.0%</td></tr>
+<tr><td class="rank">14</td><td>Bulgaria</td><td class="count">50</td><td class="pct">1.9%</td></tr>
+<tr><td class="rank">15</td><td>Estonia</td><td class="count">47</td><td class="pct">1.7%</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="mini-map-card">
+                <h3>Europe Map</h3>
+                <div id="europe-map" class="mini-map"></div>
+            </div>
+        </div>
+
+        <!-- US/Canada Section -->
+        <div class="region-section">
+            <div class="table-card">
+                <h3>Top Cities in United States and Canada</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>City</th>
+                            <th>State/Province</th>
+                            <th>Developers</th>
+                            <th>%</th>
+                        </tr>
+                    </thead>
+                    <tbody id="table-cities">
+                        <tr><td class="rank">1</td><td>New York</td><td>New York</td><td class="count">182</td><td class="pct">5.6%</td></tr>
+<tr><td class="rank">2</td><td>San Francisco</td><td>California</td><td class="count">139</td><td class="pct">4.2%</td></tr>
+<tr><td class="rank">3</td><td>Toronto</td><td>Ontario</td><td class="count">122</td><td class="pct">3.7%</td></tr>
+<tr><td class="rank">4</td><td>Sheridan</td><td>Wyoming</td><td class="count">77</td><td class="pct">2.4%</td></tr>
+<tr><td class="rank">5</td><td>Austin</td><td>Texas</td><td class="count">68</td><td class="pct">2.1%</td></tr>
+<tr><td class="rank">6</td><td>Dover</td><td>Delaware</td><td class="count">66</td><td class="pct">2.0%</td></tr>
+<tr><td class="rank">7</td><td>Los Angeles</td><td>California</td><td class="count">61</td><td class="pct">1.9%</td></tr>
+<tr><td class="rank">8</td><td>Wilmington</td><td>Delaware</td><td class="count">54</td><td class="pct">1.6%</td></tr>
+<tr><td class="rank">9</td><td>Vancouver</td><td>British Columbia</td><td class="count">43</td><td class="pct">1.3%</td></tr>
+<tr><td class="rank">10</td><td>Miami</td><td>Florida</td><td class="count">41</td><td class="pct">1.3%</td></tr>
+<tr><td class="rank">11</td><td>Boston</td><td>Massachusetts</td><td class="count">38</td><td class="pct">1.2%</td></tr>
+<tr><td class="rank">12</td><td>Newark</td><td>Delaware</td><td class="count">37</td><td class="pct">1.1%</td></tr>
+<tr><td class="rank">13</td><td>Middletown</td><td>Delaware</td><td class="count">35</td><td class="pct">1.1%</td></tr>
+<tr><td class="rank">14</td><td>Brooklyn</td><td>New York</td><td class="count">35</td><td class="pct">1.1%</td></tr>
+<tr><td class="rank">15</td><td>San Diego</td><td>California</td><td class="count">34</td><td class="pct">1.0%</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="mini-map-card">
+                <h3>United States and Canada Map</h3>
+                <div id="northamerica-map" class="mini-map"></div>
+            </div>
+        </div>
+
+        <!-- Asia Section (India, Vietnam, Singapore) -->
+        <div class="region-section">
+            <div class="table-card">
+                <h3>Top Regions in Asia (India, Vietnam, Singapore)</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Region</th>
+                            <th>Country</th>
+                            <th>Developers</th>
+                            <th>%</th>
+                        </tr>
+                    </thead>
+                    <tbody id="table-asia">
+                        <tr><td class="rank">1</td><td>Gujarat</td><td>India</td><td class="count">196</td><td class="pct">12.7%</td></tr>
+<tr><td class="rank">2</td><td>Hanoi</td><td>Vietnam</td><td class="count">186</td><td class="pct">12.1%</td></tr>
+<tr><td class="rank">3</td><td>Karnataka</td><td>India</td><td class="count">177</td><td class="pct">11.5%</td></tr>
+<tr><td class="rank">4</td><td>Singapore</td><td>Singapore</td><td class="count">169</td><td class="pct">11.0%</td></tr>
+<tr><td class="rank">5</td><td>Maharashtra</td><td>India</td><td class="count">133</td><td class="pct">8.6%</td></tr>
+<tr><td class="rank">6</td><td>Haryana</td><td>India</td><td class="count">99</td><td class="pct">6.4%</td></tr>
+<tr><td class="rank">7</td><td>Delhi</td><td>India</td><td class="count">83</td><td class="pct">5.4%</td></tr>
+<tr><td class="rank">8</td><td>Tamil Nadu</td><td>India</td><td class="count">66</td><td class="pct">4.3%</td></tr>
+<tr><td class="rank">9</td><td>Rajasthan</td><td>India</td><td class="count">66</td><td class="pct">4.3%</td></tr>
+<tr><td class="rank">10</td><td>Uttar Pradesh</td><td>India</td><td class="count">59</td><td class="pct">3.8%</td></tr>
+<tr><td class="rank">11</td><td>Punjab</td><td>India</td><td class="count">59</td><td class="pct">3.8%</td></tr>
+<tr><td class="rank">12</td><td>Ho Chi Minh</td><td>Vietnam</td><td class="count">47</td><td class="pct">3.0%</td></tr>
+<tr><td class="rank">13</td><td>Madhya Pradesh</td><td>India</td><td class="count">43</td><td class="pct">2.8%</td></tr>
+<tr><td class="rank">14</td><td>Kerala</td><td>India</td><td class="count">34</td><td class="pct">2.2%</td></tr>
+<tr><td class="rank">15</td><td>Telangana</td><td>India</td><td class="count">26</td><td class="pct">1.7%</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="mini-map-card">
+                <h3>Asia Map</h3>
+                <div id="asia-map" class="mini-map"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recommended Event Locations Section -->
+    <div class="events-section">
+        <h2>Recommended Event Locations</h2>
+        <p class="section-subtitle">Strategic cities for Shopify developer events based on developer concentration analysis</p>
+
+        <div class="tiers-container">
+            <!-- Tier 1: Primary Markets -->
+            <div class="tier-card tier-1">
+                <div class="tier-header">
+                    <h3>Tier 1: Primary Markets</h3>
+                    <p>Highest developer concentration - Maximum reach</p>
+                </div>
+                <div class="tier-content">
+                    <div class="city-item">
+                        <div class="city-info">
+                            <div class="city-name">London</div>
+                            <div class="city-country">United Kingdom</div>
+                        </div>
+                        <div class="city-stats">
+                            <div class="city-devs">246</div>
+                            <div class="city-devs-label">developers</div>
+                        </div>
+                    </div>
+                    <div class="city-item">
+                        <div class="city-info">
+                            <div class="city-name">Hanoi</div>
+                            <div class="city-country">Vietnam</div>
+                        </div>
+                        <div class="city-stats">
+                            <div class="city-devs">215</div>
+                            <div class="city-devs-label">developers</div>
+                        </div>
+                    </div>
+                    <div class="city-item">
+                        <div class="city-info">
+                            <div class="city-name">San Francisco</div>
+                            <div class="city-country">United States</div>
+                        </div>
+                        <div class="city-stats">
+                            <div class="city-devs">166</div>
+                            <div class="city-devs-label">developers</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tier 2: Strategic Growth Markets -->
+            <div class="tier-card tier-2">
+                <div class="tier-header">
+                    <h3>Tier 2: Strategic Growth Markets</h3>
+                    <p>Strong developer presence - High growth potential</p>
+                </div>
+                <div class="tier-content">
+                    <div class="city-item">
+                        <div class="city-info">
+                            <div class="city-name">Ho Chi Minh City</div>
+                            <div class="city-country">Vietnam</div>
+                        </div>
+                        <div class="city-stats">
+                            <div class="city-devs">146</div>
+                            <div class="city-devs-label">developers</div>
+                        </div>
+                    </div>
+                    <div class="city-item">
+                        <div class="city-info">
+                            <div class="city-name">Singapore</div>
+                            <div class="city-country">Singapore</div>
+                        </div>
+                        <div class="city-stats">
+                            <div class="city-devs">143</div>
+                            <div class="city-devs-label">developers</div>
+                        </div>
+                    </div>
+                    <div class="city-item">
+                        <div class="city-info">
+                            <div class="city-name">Bangalore</div>
+                            <div class="city-country">India</div>
+                        </div>
+                        <div class="city-stats">
+                            <div class="city-devs">120</div>
+                            <div class="city-devs-label">developers</div>
+                        </div>
+                    </div>
+                    <div class="city-item">
+                        <div class="city-info">
+                            <div class="city-name">New York</div>
+                            <div class="city-country">United States</div>
+                        </div>
+                        <div class="city-stats">
+                            <div class="city-devs">119</div>
+                            <div class="city-devs-label">developers</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tier 3: Emerging Markets -->
+            <div class="tier-card tier-3">
+                <div class="tier-header">
+                    <h3>Tier 3: Emerging Markets</h3>
+                    <p>Growing communities - Future expansion opportunities</p>
+                </div>
+                <div class="tier-content">
+                    <div class="city-item">
+                        <div class="city-info">
+                            <div class="city-name">Barcelona</div>
+                            <div class="city-country">Spain</div>
+                        </div>
+                        <div class="city-stats">
+                            <div class="city-devs">32</div>
+                            <div class="city-devs-label">developers</div>
+                        </div>
+                    </div>
+                    <div class="city-item">
+                        <div class="city-info">
+                            <div class="city-name">Sydney</div>
+                            <div class="city-country">Australia</div>
+                        </div>
+                        <div class="city-stats">
+                            <div class="city-devs">98</div>
+                            <div class="city-devs-label">developers</div>
+                        </div>
+                    </div>
+                    <div class="city-item">
+                        <div class="city-info">
+                            <div class="city-name">Toronto</div>
+                            <div class="city-country">Canada</div>
+                        </div>
+                        <div class="city-stats">
+                            <div class="city-devs">211</div>
+                            <div class="city-devs-label">developers</div>
+                        </div>
+                    </div>
+                    <div class="city-item">
+                        <div class="city-info">
+                            <div class="city-name">Berlin</div>
+                            <div class="city-country">Germany</div>
+                        </div>
+                        <div class="city-stats">
+                            <div class="city-devs">77</div>
+                            <div class="city-devs-label">developers</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="event-summary">
+            <h3>Geographic Coverage Summary</h3>
+            <div class="summary-grid">
+                <div class="summary-item">
+                    <div class="summary-number">114</div>
+                    <div class="summary-label">Countries with Developers</div>
+                </div>
+                <div class="summary-item">
+                    <div class="summary-number">9,927</div>
+                    <div class="summary-label">Total Developers</div>
+                </div>
+                <div class="summary-item">
+                    <div class="summary-number">5</div>
+                    <div class="summary-label">Continents Covered</div>
+                </div>
+                <div class="summary-item">
+                    <div class="summary-number">10</div>
+                    <div class="summary-label">Recommended Cities</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+        // Map data
+        const datasets = {
+            all: [{"name": "Hanoi, Vietnam", "state": "Hanoi", "country": "Vietnam", "code": "VN", "lat": 21.0, "lng": 105.8, "count": 186}, {"name": "Ho Chi Minh, Vietnam", "state": "Ho Chi Minh", "country": "Vietnam", "code": "VN", "lat": 10.8, "lng": 106.6, "count": 47}, {"name": "Thai Nguyen, Vietnam", "state": "Thai Nguyen", "country": "Vietnam", "code": "VN", "lat": 21.6, "lng": 105.8, "count": 13}, {"name": "Da Nang, Vietnam", "state": "Da Nang", "country": "Vietnam", "code": "VN", "lat": 16.1, "lng": 108.2, "count": 5}, {"name": "Bac Ninh, Vietnam", "state": "Bac Ninh", "country": "Vietnam", "code": "VN", "lat": 21.2, "lng": 106.1, "count": 3}, {"name": "Binh Dinh, Vietnam", "state": "Binh Dinh", "country": "Vietnam", "code": "VN", "lat": 14.2, "lng": 108.9, "count": 2}, {"name": "Hai Duong, Vietnam", "state": "Hai Duong", "country": "Vietnam", "code": "VN", "lat": 20.9, "lng": 106.3, "count": 2}, {"name": "Bac Giang, Vietnam", "state": "Bac Giang", "country": "Vietnam", "code": "VN", "lat": 21.3, "lng": 106.2, "count": 2}, {"name": "Khanh Hoa, Vietnam", "state": "Khanh Hoa", "country": "Vietnam", "code": "VN", "lat": 12.3, "lng": 109.0, "count": 2}, {"name": "Ben Tre, Vietnam", "state": "Ben Tre", "country": "Vietnam", "code": "VN", "lat": 10.2, "lng": 106.4, "count": 1}, {"name": "Nam Dinh, Vietnam", "state": "Nam Dinh", "country": "Vietnam", "code": "VN", "lat": 20.4, "lng": 106.2, "count": 1}, {"name": "Hung Yen, Vietnam", "state": "Hung Yen", "country": "Vietnam", "code": "VN", "lat": 20.6, "lng": 106.1, "count": 1}, {"name": "Dong Nai, Vietnam", "state": "Dong Nai", "country": "Vietnam", "code": "VN", "lat": 11.0, "lng": 107.2, "count": 1}, {"name": "Nghe An, Vietnam", "state": "Nghe An", "country": "Vietnam", "code": "VN", "lat": 19.2, "lng": 104.8, "count": 1}, {"name": "Gia Lai, Vietnam", "state": "Gia Lai", "country": "Vietnam", "code": "VN", "lat": 13.8, "lng": 108.0, "count": 1}, {"name": "Quang Ninh, Vietnam", "state": "Quang Ninh", "country": "Vietnam", "code": "VN", "lat": 21.0, "lng": 107.3, "count": 1}, {"name": "England, United Kingdom", "state": "England", "country": "United Kingdom", "code": "GB", "lat": 52.5, "lng": -1.5, "count": 613}, {"name": "Scotland, United Kingdom", "state": "Scotland", "country": "United Kingdom", "code": "GB", "lat": 56.5, "lng": -4.2, "count": 17}, {"name": "Wales, United Kingdom", "state": "Wales", "country": "United Kingdom", "code": "GB", "lat": 52.1, "lng": -3.8, "count": 7}, {"name": "Northern Ireland, United Kingdom", "state": "Northern Ireland", "country": "United Kingdom", "code": "GB", "lat": 54.6, "lng": -6.7, "count": 2}, {"name": "California, United States", "state": "California", "country": "United States", "code": "US", "lat": 36.7, "lng": -119.4, "count": 684}, {"name": "New York, United States", "state": "New York", "country": "United States", "code": "US", "lat": 43.0, "lng": -75.5, "count": 302}, {"name": "Delaware, United States", "state": "Delaware", "country": "United States", "code": "US", "lat": 39.0, "lng": -75.5, "count": 247}, {"name": "Texas, United States", "state": "Texas", "country": "United States", "code": "US", "lat": 31.0, "lng": -100.0, "count": 194}, {"name": "Florida, United States", "state": "Florida", "country": "United States", "code": "US", "lat": 27.8, "lng": -81.8, "count": 176}, {"name": "Wyoming, United States", "state": "Wyoming", "country": "United States", "code": "US", "lat": 43.0, "lng": -107.5, "count": 103}, {"name": "Massachusetts, United States", "state": "Massachusetts", "country": "United States", "code": "US", "lat": 42.4, "lng": -71.4, "count": 78}, {"name": "Washington, United States", "state": "Washington", "country": "United States", "code": "US", "lat": 47.4, "lng": -120.5, "count": 76}, {"name": "Illinois, United States", "state": "Illinois", "country": "United States", "code": "US", "lat": 40.0, "lng": -89.0, "count": 73}, {"name": "Utah, United States", "state": "Utah", "country": "United States", "code": "US", "lat": 39.3, "lng": -111.7, "count": 67}, {"name": "New Jersey, United States", "state": "New Jersey", "country": "United States", "code": "US", "lat": 40.1, "lng": -74.5, "count": 62}, {"name": "Georgia, United States", "state": "Georgia", "country": "United States", "code": "US", "lat": 32.7, "lng": -83.5, "count": 59}, {"name": "Colorado, United States", "state": "Colorado", "country": "United States", "code": "US", "lat": 39.0, "lng": -105.5, "count": 53}, {"name": "North Carolina, United States", "state": "North Carolina", "country": "United States", "code": "US", "lat": 35.5, "lng": -80.0, "count": 51}, {"name": "Nevada, United States", "state": "Nevada", "country": "United States", "code": "US", "lat": 38.8, "lng": -116.4, "count": 44}, {"name": "Arizona, United States", "state": "Arizona", "country": "United States", "code": "US", "lat": 34.0, "lng": -111.1, "count": 43}, {"name": "Pennsylvania, United States", "state": "Pennsylvania", "country": "United States", "code": "US", "lat": 41.2, "lng": -77.2, "count": 41}, {"name": "Ohio, United States", "state": "Ohio", "country": "United States", "code": "US", "lat": 40.4, "lng": -82.9, "count": 35}, {"name": "Michigan, United States", "state": "Michigan", "country": "United States", "code": "US", "lat": 44.3, "lng": -85.6, "count": 30}, {"name": "Oregon, United States", "state": "Oregon", "country": "United States", "code": "US", "lat": 44.0, "lng": -120.5, "count": 30}, {"name": "Minnesota, United States", "state": "Minnesota", "country": "United States", "code": "US", "lat": 46.0, "lng": -94.6, "count": 30}, {"name": "Connecticut, United States", "state": "Connecticut", "country": "United States", "code": "US", "lat": 41.6, "lng": -72.7, "count": 24}, {"name": "Virginia, United States", "state": "Virginia", "country": "United States", "code": "US", "lat": 37.4, "lng": -78.7, "count": 24}, {"name": "Tennessee, United States", "state": "Tennessee", "country": "United States", "code": "US", "lat": 35.5, "lng": -86.6, "count": 22}, {"name": "Missouri, United States", "state": "Missouri", "country": "United States", "code": "US", "lat": 38.5, "lng": -92.3, "count": 22}, {"name": "Alabama, United States", "state": "Alabama", "country": "United States", "code": "US", "lat": 32.3, "lng": -86.9, "count": 21}, {"name": "South Carolina, United States", "state": "South Carolina", "country": "United States", "code": "US", "lat": 34.0, "lng": -81.0, "count": 16}, {"name": "Indiana, United States", "state": "Indiana", "country": "United States", "code": "US", "lat": 40.0, "lng": -86.1, "count": 14}, {"name": "Maryland, United States", "state": "Maryland", "country": "United States", "code": "US", "lat": 39.0, "lng": -76.6, "count": 13}, {"name": "New Mexico, United States", "state": "New Mexico", "country": "United States", "code": "US", "lat": 34.5, "lng": -105.9, "count": 12}, {"name": "Wisconsin, United States", "state": "Wisconsin", "country": "United States", "code": "US", "lat": 44.5, "lng": -89.5, "count": 11}, {"name": "Kentucky, United States", "state": "Kentucky", "country": "United States", "code": "US", "lat": 37.8, "lng": -84.3, "count": 8}, {"name": "Oklahoma, United States", "state": "Oklahoma", "country": "United States", "code": "US", "lat": 35.0, "lng": -97.1, "count": 8}, {"name": "Idaho, United States", "state": "Idaho", "country": "United States", "code": "US", "lat": 44.1, "lng": -114.7, "count": 7}, {"name": "Puerto Rico, United States", "state": "Puerto Rico", "country": "United States", "code": "US", "lat": 18.2, "lng": -66.5, "count": 7}, {"name": "New Hampshire, United States", "state": "New Hampshire", "country": "United States", "code": "US", "lat": 43.2, "lng": -71.5, "count": 6}, {"name": "Arkansas, United States", "state": "Arkansas", "country": "United States", "code": "US", "lat": 35.2, "lng": -91.8, "count": 6}, {"name": "Montana, United States", "state": "Montana", "country": "United States", "code": "US", "lat": 47.0, "lng": -110.4, "count": 5}, {"name": "Kansas, United States", "state": "Kansas", "country": "United States", "code": "US", "lat": 38.5, "lng": -98.8, "count": 5}, {"name": "Nebraska, United States", "state": "Nebraska", "country": "United States", "code": "US", "lat": 41.5, "lng": -99.9, "count": 4}, {"name": "District of Columbia, United States", "state": "District of Columbia", "country": "United States", "code": "US", "lat": 38.9, "lng": -77.0, "count": 4}, {"name": "Iowa, United States", "state": "Iowa", "country": "United States", "code": "US", "lat": 41.9, "lng": -93.1, "count": 4}, {"name": "Rhode Island, United States", "state": "Rhode Island", "country": "United States", "code": "US", "lat": 41.6, "lng": -71.5, "count": 3}, {"name": "South Dakota, United States", "state": "South Dakota", "country": "United States", "code": "US", "lat": 43.9, "lng": -99.9, "count": 3}, {"name": "Mississippi, United States", "state": "Mississippi", "country": "United States", "code": "US", "lat": 32.4, "lng": -89.7, "count": 3}, {"name": "Louisiana, United States", "state": "Louisiana", "country": "United States", "code": "US", "lat": 31.2, "lng": -92.1, "count": 2}, {"name": "Hawaii, United States", "state": "Hawaii", "country": "United States", "code": "US", "lat": 19.9, "lng": -155.6, "count": 2}, {"name": "Vermont, United States", "state": "Vermont", "country": "United States", "code": "US", "lat": 44.0, "lng": -72.7, "count": 2}, {"name": "Maine, United States", "state": "Maine", "country": "United States", "code": "US", "lat": 45.3, "lng": -69.0, "count": 1}, {"name": "North Dakota, United States", "state": "North Dakota", "country": "United States", "code": "US", "lat": 47.5, "lng": -100.5, "count": 1}, {"name": "Ontario, Canada", "state": "Ontario", "country": "Canada", "code": "CA", "lat": 51.3, "lng": -85.3, "count": 295}, {"name": "British Columbia, Canada", "state": "British Columbia", "country": "Canada", "code": "CA", "lat": 53.7, "lng": -127.6, "count": 95}, {"name": "Quebec, Canada", "state": "Quebec", "country": "Canada", "code": "CA", "lat": 52.9, "lng": -73.5, "count": 88}, {"name": "Alberta, Canada", "state": "Alberta", "country": "Canada", "code": "CA", "lat": 53.9, "lng": -116.6, "count": 28}, {"name": "Manitoba, Canada", "state": "Manitoba", "country": "Canada", "code": "CA", "lat": 53.8, "lng": -98.8, "count": 16}, {"name": "Nova Scotia, Canada", "state": "Nova Scotia", "country": "Canada", "code": "CA", "lat": 44.7, "lng": -63.7, "count": 6}, {"name": "Saskatchewan, Canada", "state": "Saskatchewan", "country": "Canada", "code": "CA", "lat": 52.9, "lng": -106.5, "count": 3}, {"name": "New Brunswick, Canada", "state": "New Brunswick", "country": "Canada", "code": "CA", "lat": 46.5, "lng": -66.2, "count": 3}, {"name": "Newfoundland and Labrador, Canada", "state": "Newfoundland and Labrador", "country": "Canada", "code": "CA", "lat": 53.1, "lng": -57.7, "count": 1}, {"name": "Prince Edward Island, Canada", "state": "Prince Edward Island", "country": "Canada", "code": "CA", "lat": 46.5, "lng": -63.4, "count": 1}, {"name": "Gujarat, India", "state": "Gujarat", "country": "India", "code": "IN", "lat": 22.3, "lng": 71.2, "count": 196}, {"name": "Karnataka, India", "state": "Karnataka", "country": "India", "code": "IN", "lat": 15.3, "lng": 75.7, "count": 177}, {"name": "Maharashtra, India", "state": "Maharashtra", "country": "India", "code": "IN", "lat": 19.8, "lng": 75.3, "count": 133}, {"name": "Haryana, India", "state": "Haryana", "country": "India", "code": "IN", "lat": 29.1, "lng": 76.1, "count": 99}, {"name": "Delhi, India", "state": "Delhi", "country": "India", "code": "IN", "lat": 28.7, "lng": 77.1, "count": 83}, {"name": "Tamil Nadu, India", "state": "Tamil Nadu", "country": "India", "code": "IN", "lat": 11.1, "lng": 78.7, "count": 66}, {"name": "Rajasthan, India", "state": "Rajasthan", "country": "India", "code": "IN", "lat": 27.0, "lng": 74.2, "count": 66}, {"name": "Uttar Pradesh, India", "state": "Uttar Pradesh", "country": "India", "code": "IN", "lat": 27.0, "lng": 80.9, "count": 59}, {"name": "Punjab, India", "state": "Punjab", "country": "India", "code": "IN", "lat": 31.1, "lng": 75.3, "count": 59}, {"name": "Madhya Pradesh, India", "state": "Madhya Pradesh", "country": "India", "code": "IN", "lat": 22.9, "lng": 78.7, "count": 43}, {"name": "Kerala, India", "state": "Kerala", "country": "India", "code": "IN", "lat": 10.9, "lng": 76.3, "count": 34}, {"name": "Telangana, India", "state": "Telangana", "country": "India", "code": "IN", "lat": 18.1, "lng": 79.0, "count": 26}, {"name": "West Bengal, India", "state": "West Bengal", "country": "India", "code": "IN", "lat": 22.9, "lng": 87.9, "count": 21}, {"name": "Chandigarh, India", "state": "Chandigarh", "country": "India", "code": "IN", "lat": 30.7, "lng": 76.8, "count": 7}, {"name": "Bihar, India", "state": "Bihar", "country": "India", "code": "IN", "lat": 25.1, "lng": 85.3, "count": 5}, {"name": "Chhattisgarh, India", "state": "Chhattisgarh", "country": "India", "code": "IN", "lat": 21.3, "lng": 81.6, "count": 5}, {"name": "Himachal Pradesh, India", "state": "Himachal Pradesh", "country": "India", "code": "IN", "lat": 31.1, "lng": 77.2, "count": 5}, {"name": "Andhra Pradesh, India", "state": "Andhra Pradesh", "country": "India", "code": "IN", "lat": 15.9, "lng": 79.7, "count": 4}, {"name": "Odisha, India", "state": "Odisha", "country": "India", "code": "IN", "lat": 20.9, "lng": 84.8, "count": 4}, {"name": "Uttarakhand, India", "state": "Uttarakhand", "country": "India", "code": "IN", "lat": 30.1, "lng": 79.3, "count": 4}, {"name": "Jharkhand, India", "state": "Jharkhand", "country": "India", "code": "IN", "lat": 23.6, "lng": 85.3, "count": 2}, {"name": "Goa, India", "state": "Goa", "country": "India", "code": "IN", "lat": 15.3, "lng": 74.0, "count": 2}, {"name": "Assam, India", "state": "Assam", "country": "India", "code": "IN", "lat": 26.2, "lng": 92.9, "count": 2}, {"name": "Jammu and Kashmir, India", "state": "Jammu and Kashmir", "country": "India", "code": "IN", "lat": 33.8, "lng": 76.6, "count": 1}, {"name": "Puducherry, India", "state": "Puducherry", "country": "India", "code": "IN", "lat": 11.9, "lng": 79.8, "count": 1}, {"name": "China", "country": "China", "code": "CN", "lat": 35.9, "lng": 104.2, "count": 350}, {"name": "Germany", "country": "Germany", "code": "DE", "lat": 51.2, "lng": 10.5, "count": 320}, {"name": "Australia", "country": "Australia", "code": "AU", "lat": -25.3, "lng": 133.8, "count": 297}, {"name": "France", "country": "France", "code": "FR", "lat": 46.2, "lng": 2.2, "count": 248}, {"name": "Japan", "country": "Japan", "code": "JP", "lat": 36.2, "lng": 138.3, "count": 197}, {"name": "Netherlands", "country": "Netherlands", "code": "NL", "lat": 52.1, "lng": 5.3, "count": 195}, {"name": "Singapore", "country": "Singapore", "code": "SG", "lat": 1.4, "lng": 103.8, "count": 169}, {"name": "Hong Kong", "country": "Hong Kong", "code": "HK", "lat": 22.4, "lng": 114.1, "count": 155}, {"name": "Pakistan", "country": "Pakistan", "code": "PK", "lat": 30.4, "lng": 69.3, "count": 150}, {"name": "Israel", "country": "Israel", "code": "IL", "lat": 31.0, "lng": 34.9, "count": 148}, {"name": "Spain", "country": "Spain", "code": "ES", "lat": 40.5, "lng": -3.7, "count": 138}, {"name": "Italy", "country": "Italy", "code": "IT", "lat": 41.9, "lng": 12.6, "count": 120}, {"name": "Turkey", "country": "Turkey", "code": "TR", "lat": 38.9, "lng": 35.2, "count": 115}, {"name": "United Arab Emirates", "country": "United Arab Emirates", "code": "AE", "lat": 23.4, "lng": 53.8, "count": 101}, {"name": "Brazil", "country": "Brazil", "code": "BR", "lat": -14.2, "lng": -51.9, "count": 89}, {"name": "Poland", "country": "Poland", "code": "PL", "lat": 51.9, "lng": 19.1, "count": 83}, {"name": "Romania", "country": "Romania", "code": "RO", "lat": 45.9, "lng": 25.0, "count": 82}, {"name": "Sweden", "country": "Sweden", "code": "SE", "lat": 60.1, "lng": 18.6, "count": 82}, {"name": "Denmark", "country": "Denmark", "code": "DK", "lat": 56.3, "lng": 9.5, "count": 80}, {"name": "Bangladesh", "country": "Bangladesh", "code": "BD", "lat": 23.7, "lng": 90.4, "count": 80}, {"name": "Lithuania", "country": "Lithuania", "code": "LT", "lat": 55.2, "lng": 23.9, "count": 80}, {"name": "Mexico", "country": "Mexico", "code": "MX", "lat": 23.6, "lng": -102.6, "count": 75}, {"name": "Ukraine", "country": "Ukraine", "code": "UA", "lat": 48.4, "lng": 31.2, "count": 62}, {"name": "New Zealand", "country": "New Zealand", "code": "NZ", "lat": -40.9, "lng": 174.9, "count": 55}, {"name": "Switzerland", "country": "Switzerland", "code": "CH", "lat": 46.8, "lng": 8.2, "count": 53}, {"name": "Bulgaria", "country": "Bulgaria", "code": "BG", "lat": 42.7, "lng": 25.5, "count": 50}, {"name": "Estonia", "country": "Estonia", "code": "EE", "lat": 58.6, "lng": 25.0, "count": 47}, {"name": "Chile", "country": "Chile", "code": "CL", "lat": -35.7, "lng": -71.5, "count": 45}, {"name": "Egypt", "country": "Egypt", "code": "EG", "lat": 26.8, "lng": 30.8, "count": 45}, {"name": "Portugal", "country": "Portugal", "code": "PT", "lat": 39.4, "lng": -8.2, "count": 42}, {"name": "Indonesia", "country": "Indonesia", "code": "ID", "lat": -0.8, "lng": 113.9, "count": 42}, {"name": "South Africa", "country": "South Africa", "code": "ZA", "lat": -30.6, "lng": 22.9, "count": 42}, {"name": "Malaysia", "country": "Malaysia", "code": "MY", "lat": 4.2, "lng": 101.9, "count": 42}, {"name": "Austria", "country": "Austria", "code": "AT", "lat": 47.5, "lng": 14.6, "count": 40}, {"name": "Ireland", "country": "Ireland", "code": "IE", "lat": 53.1, "lng": -8.2, "count": 38}, {"name": "Morocco", "country": "Morocco", "code": "MA", "lat": 31.8, "lng": -7.1, "count": 37}, {"name": "Colombia", "country": "Colombia", "code": "CO", "lat": 4.6, "lng": -74.3, "count": 35}, {"name": "Taiwan", "country": "Taiwan", "code": "TW", "lat": 23.7, "lng": 121.0, "count": 31}, {"name": "Georgia", "country": "Georgia", "code": "GE", "lat": 42.3, "lng": 43.4, "count": 30}, {"name": "Finland", "country": "Finland", "code": "FI", "lat": 61.9, "lng": 25.7, "count": 30}, {"name": "Belgium", "country": "Belgium", "code": "BE", "lat": 50.5, "lng": 4.5, "count": 28}, {"name": "South Korea", "country": "South Korea", "code": "KR", "lat": 35.9, "lng": 127.8, "count": 28}, {"name": "Hungary", "country": "Hungary", "code": "HU", "lat": 47.2, "lng": 19.5, "count": 26}, {"name": "Argentina", "country": "Argentina", "code": "AR", "lat": -38.4, "lng": -63.6, "count": 22}, {"name": "Greece", "country": "Greece", "code": "GR", "lat": 39.1, "lng": 21.8, "count": 22}, {"name": "Norway", "country": "Norway", "code": "NO", "lat": 60.5, "lng": 8.5, "count": 21}, {"name": "Czechia", "country": "Czechia", "code": "CZ", "lat": 49.8, "lng": 15.5, "count": 19}, {"name": "Latvia", "country": "Latvia", "code": "LV", "lat": 56.9, "lng": 24.6, "count": 19}, {"name": "Thailand", "country": "Thailand", "code": "TH", "lat": 15.9, "lng": 100.9, "count": 17}, {"name": "Slovakia", "country": "Slovakia", "code": "SK", "lat": 48.7, "lng": 19.7, "count": 16}, {"name": "Saudi Arabia", "country": "Saudi Arabia", "code": "SA", "lat": 23.9, "lng": 45.1, "count": 16}, {"name": "Czech Republic", "country": "Czech Republic", "code": "CZ", "lat": 49.8, "lng": 15.5, "count": 16}, {"name": "Philippines", "country": "Philippines", "code": "PH", "lat": 12.9, "lng": 121.8, "count": 16}, {"name": "Slovenia", "country": "Slovenia", "code": "SI", "lat": 46.2, "lng": 14.9, "count": 16}, {"name": "Cyprus", "country": "Cyprus", "code": "CY", "lat": 35.1, "lng": 33.4, "count": 16}, {"name": "Serbia", "country": "Serbia", "code": "RS", "lat": 44.0, "lng": 21.0, "count": 15}, {"name": "Nigeria", "country": "Nigeria", "code": "NG", "lat": 9.1, "lng": 8.7, "count": 12}, {"name": "Armenia", "country": "Armenia", "code": "AM", "lat": 40.1, "lng": 45.0, "count": 12}, {"name": "Sri Lanka", "country": "Sri Lanka", "code": "LK", "lat": 7.9, "lng": 80.8, "count": 11}, {"name": "Peru", "country": "Peru", "code": "PE", "lat": -9.2, "lng": -75.0, "count": 11}, {"name": "Croatia", "country": "Croatia", "code": "HR", "lat": 45.1, "lng": 15.2, "count": 10}, {"name": "Lebanon", "country": "Lebanon", "code": "LB", "lat": 33.9, "lng": 35.9, "count": 9}, {"name": "Uruguay", "country": "Uruguay", "code": "UY", "lat": -32.5, "lng": -55.8, "count": 9}, {"name": "Kuwait", "country": "Kuwait", "code": "KW", "lat": 29.3, "lng": 47.5, "count": 8}, {"name": "Kazakhstan", "country": "Kazakhstan", "code": "KZ", "lat": 48.0, "lng": 68.0, "count": 8}, {"name": "Nepal", "country": "Nepal", "code": "NP", "lat": 28.4, "lng": 84.1, "count": 8}, {"name": "Jordan", "country": "Jordan", "code": "JO", "lat": 30.6, "lng": 36.2, "count": 7}, {"name": "Bosnia and Herzegovina", "country": "Bosnia and Herzegovina", "code": "BA", "lat": 43.9, "lng": 17.7, "count": 7}, {"name": "Kenya", "country": "Kenya", "code": "KE", "lat": -0.0, "lng": 37.9, "count": 6}, {"name": "Costa Rica", "country": "Costa Rica", "code": "CR", "lat": 9.7, "lng": -83.8, "count": 5}, {"name": "Moldova", "country": "Moldova", "code": "MD", "lat": 47.4, "lng": 28.4, "count": 5}, {"name": "Iceland", "country": "Iceland", "code": "IS", "lat": 64.9, "lng": -19.0, "count": 5}, {"name": "North Macedonia", "country": "North Macedonia", "code": "MK", "lat": 41.5, "lng": 21.7, "count": 5}, {"name": "Bahrain", "country": "Bahrain", "code": "BH", "lat": 26.1, "lng": 50.6, "count": 4}, {"name": "Luxembourg", "country": "Luxembourg", "code": "LU", "lat": 49.8, "lng": 6.1, "count": 4}, {"name": "Uzbekistan", "country": "Uzbekistan", "code": "UZ", "lat": 41.4, "lng": 64.6, "count": 4}, {"name": "Isle of Man", "country": "Isle of Man", "code": "IM", "lat": 54.2, "lng": -4.5, "count": 3}, {"name": "Panama", "country": "Panama", "code": "PA", "lat": 8.5, "lng": -80.8, "count": 3}, {"name": "Guatemala", "country": "Guatemala", "code": "GT", "lat": 15.8, "lng": -90.2, "count": 3}, {"name": "Palestine", "country": "Palestine", "code": "PS", "lat": 31.9, "lng": 35.2, "count": 3}, {"name": "Malta", "country": "Malta", "code": "MT", "lat": 35.9, "lng": 14.4, "count": 3}, {"name": "Kyrgyzstan", "country": "Kyrgyzstan", "code": "KG", "lat": 41.2, "lng": 74.8, "count": 3}, {"name": "Cambodia", "country": "Cambodia", "code": "KH", "lat": 12.6, "lng": 105.0, "count": 3}, {"name": "El Salvador", "country": "El Salvador", "code": "SV", "lat": 13.8, "lng": -88.9, "count": 3}, {"name": "British Virgin Islands", "country": "British Virgin Islands", "code": "VG", "lat": 18.4, "lng": -64.6, "count": 3}, {"name": "Andorra", "country": "Andorra", "code": "AD", "lat": 42.5, "lng": 1.5, "count": 3}, {"name": "Tunisia", "country": "Tunisia", "code": "TN", "lat": 33.9, "lng": 9.5, "count": 2}, {"name": "Cayman Islands", "country": "Cayman Islands", "code": "KY", "lat": 19.5, "lng": -80.6, "count": 2}, {"name": "Ghana", "country": "Ghana", "code": "GH", "lat": 7.9, "lng": -1.0, "count": 2}, {"name": "Venezuela", "country": "Venezuela", "code": "VE", "lat": 6.4, "lng": -66.6, "count": 2}, {"name": "Algeria", "country": "Algeria", "code": "DZ", "lat": 28.0, "lng": 1.7, "count": 2}, {"name": "Trinidad and Tobago", "country": "Trinidad and Tobago", "code": "TT", "lat": 10.7, "lng": -61.2, "count": 1}, {"name": "Mauritius", "country": "Mauritius", "code": "MU", "lat": -20.3, "lng": 57.6, "count": 1}, {"name": "Honduras", "country": "Honduras", "code": "HN", "lat": 15.2, "lng": -86.2, "count": 1}, {"name": "Ethiopia", "country": "Ethiopia", "code": "ET", "lat": 9.1, "lng": 40.5, "count": 1}, {"name": "Azerbaijan", "country": "Azerbaijan", "code": "AZ", "lat": 40.1, "lng": 47.6, "count": 1}, {"name": "Togo", "country": "Togo", "code": "TG", "lat": 8.6, "lng": 0.8, "count": 1}, {"name": "San Marino", "country": "San Marino", "code": "SM", "lat": 43.9, "lng": 12.5, "count": 1}, {"name": "Iraq", "country": "Iraq", "code": "IQ", "lat": 33.2, "lng": 43.7, "count": 1}, {"name": "Qatar", "country": "Qatar", "code": "QA", "lat": 25.4, "lng": 51.2, "count": 1}, {"name": "Turkmenistan", "country": "Turkmenistan", "code": "TM", "lat": 38.9, "lng": 59.6, "count": 1}, {"name": "Faroe Islands", "country": "Faroe Islands", "code": "FO", "lat": 62.0, "lng": -7.0, "count": 1}, {"name": "Bahamas", "country": "Bahamas", "code": "BS", "lat": 25.0, "lng": -77.4, "count": 1}, {"name": "Belarus", "country": "Belarus", "code": "BY", "lat": 53.7, "lng": 27.9, "count": 1}, {"name": "Oman", "country": "Oman", "code": "OM", "lat": 21.5, "lng": 55.9, "count": 1}, {"name": "Gibraltar", "country": "Gibraltar", "code": "GI", "lat": 36.1, "lng": -5.4, "count": 1}, {"name": "Cameroon", "country": "Cameroon", "code": "CM", "lat": 7.4, "lng": 12.4, "count": 1}, {"name": "Cura\u00e7ao", "country": "Cura\u00e7ao", "code": "CW", "lat": 12.2, "lng": -68.9, "count": 1}, {"name": "Benin", "country": "Benin", "code": "BJ", "lat": 9.3, "lng": 2.3, "count": 1}],
+            reviewed: [{"name": "Hanoi, Vietnam", "state": "Hanoi", "country": "Vietnam", "code": "VN", "lat": 21.0, "lng": 105.8, "count": 152}, {"name": "Ho Chi Minh, Vietnam", "state": "Ho Chi Minh", "country": "Vietnam", "code": "VN", "lat": 10.8, "lng": 106.6, "count": 27}, {"name": "Thai Nguyen, Vietnam", "state": "Thai Nguyen", "country": "Vietnam", "code": "VN", "lat": 21.6, "lng": 105.8, "count": 12}, {"name": "Binh Dinh, Vietnam", "state": "Binh Dinh", "country": "Vietnam", "code": "VN", "lat": 14.2, "lng": 108.9, "count": 2}, {"name": "Khanh Hoa, Vietnam", "state": "Khanh Hoa", "country": "Vietnam", "code": "VN", "lat": 12.3, "lng": 109.0, "count": 2}, {"name": "Bac Ninh, Vietnam", "state": "Bac Ninh", "country": "Vietnam", "code": "VN", "lat": 21.2, "lng": 106.1, "count": 2}, {"name": "Ben Tre, Vietnam", "state": "Ben Tre", "country": "Vietnam", "code": "VN", "lat": 10.2, "lng": 106.4, "count": 1}, {"name": "Nam Dinh, Vietnam", "state": "Nam Dinh", "country": "Vietnam", "code": "VN", "lat": 20.4, "lng": 106.2, "count": 1}, {"name": "Hung Yen, Vietnam", "state": "Hung Yen", "country": "Vietnam", "code": "VN", "lat": 20.6, "lng": 106.1, "count": 1}, {"name": "Hai Duong, Vietnam", "state": "Hai Duong", "country": "Vietnam", "code": "VN", "lat": 20.9, "lng": 106.3, "count": 1}, {"name": "Da Nang, Vietnam", "state": "Da Nang", "country": "Vietnam", "code": "VN", "lat": 16.1, "lng": 108.2, "count": 1}, {"name": "Bac Giang, Vietnam", "state": "Bac Giang", "country": "Vietnam", "code": "VN", "lat": 21.3, "lng": 106.2, "count": 1}, {"name": "Quang Ninh, Vietnam", "state": "Quang Ninh", "country": "Vietnam", "code": "VN", "lat": 21.0, "lng": 107.3, "count": 1}, {"name": "Gia Lai, Vietnam", "state": "Gia Lai", "country": "Vietnam", "code": "VN", "lat": 13.8, "lng": 108.0, "count": 1}, {"name": "England, United Kingdom", "state": "England", "country": "United Kingdom", "code": "GB", "lat": 52.5, "lng": -1.5, "count": 351}, {"name": "Scotland, United Kingdom", "state": "Scotland", "country": "United Kingdom", "code": "GB", "lat": 56.5, "lng": -4.2, "count": 9}, {"name": "Wales, United Kingdom", "state": "Wales", "country": "United Kingdom", "code": "GB", "lat": 52.1, "lng": -3.8, "count": 6}, {"name": "Northern Ireland, United Kingdom", "state": "Northern Ireland", "country": "United Kingdom", "code": "GB", "lat": 54.6, "lng": -6.7, "count": 1}, {"name": "California, United States", "state": "California", "country": "United States", "code": "US", "lat": 36.7, "lng": -119.4, "count": 416}, {"name": "New York, United States", "state": "New York", "country": "United States", "code": "US", "lat": 43.0, "lng": -75.5, "count": 186}, {"name": "Delaware, United States", "state": "Delaware", "country": "United States", "code": "US", "lat": 39.0, "lng": -75.5, "count": 177}, {"name": "Texas, United States", "state": "Texas", "country": "United States", "code": "US", "lat": 31.0, "lng": -100.0, "count": 128}, {"name": "Florida, United States", "state": "Florida", "country": "United States", "code": "US", "lat": 27.8, "lng": -81.8, "count": 99}, {"name": "Wyoming, United States", "state": "Wyoming", "country": "United States", "code": "US", "lat": 43.0, "lng": -107.5, "count": 64}, {"name": "Washington, United States", "state": "Washington", "country": "United States", "code": "US", "lat": 47.4, "lng": -120.5, "count": 47}, {"name": "Massachusetts, United States", "state": "Massachusetts", "country": "United States", "code": "US", "lat": 42.4, "lng": -71.4, "count": 47}, {"name": "Illinois, United States", "state": "Illinois", "country": "United States", "code": "US", "lat": 40.0, "lng": -89.0, "count": 42}, {"name": "Colorado, United States", "state": "Colorado", "country": "United States", "code": "US", "lat": 39.0, "lng": -105.5, "count": 41}, {"name": "Utah, United States", "state": "Utah", "country": "United States", "code": "US", "lat": 39.3, "lng": -111.7, "count": 40}, {"name": "North Carolina, United States", "state": "North Carolina", "country": "United States", "code": "US", "lat": 35.5, "lng": -80.0, "count": 32}, {"name": "Georgia, United States", "state": "Georgia", "country": "United States", "code": "US", "lat": 32.7, "lng": -83.5, "count": 32}, {"name": "New Jersey, United States", "state": "New Jersey", "country": "United States", "code": "US", "lat": 40.1, "lng": -74.5, "count": 30}, {"name": "Arizona, United States", "state": "Arizona", "country": "United States", "code": "US", "lat": 34.0, "lng": -111.1, "count": 28}, {"name": "Nevada, United States", "state": "Nevada", "country": "United States", "code": "US", "lat": 38.8, "lng": -116.4, "count": 28}, {"name": "Ohio, United States", "state": "Ohio", "country": "United States", "code": "US", "lat": 40.4, "lng": -82.9, "count": 21}, {"name": "Michigan, United States", "state": "Michigan", "country": "United States", "code": "US", "lat": 44.3, "lng": -85.6, "count": 20}, {"name": "Pennsylvania, United States", "state": "Pennsylvania", "country": "United States", "code": "US", "lat": 41.2, "lng": -77.2, "count": 20}, {"name": "Minnesota, United States", "state": "Minnesota", "country": "United States", "code": "US", "lat": 46.0, "lng": -94.6, "count": 19}, {"name": "Oregon, United States", "state": "Oregon", "country": "United States", "code": "US", "lat": 44.0, "lng": -120.5, "count": 17}, {"name": "Virginia, United States", "state": "Virginia", "country": "United States", "code": "US", "lat": 37.4, "lng": -78.7, "count": 16}, {"name": "Missouri, United States", "state": "Missouri", "country": "United States", "code": "US", "lat": 38.5, "lng": -92.3, "count": 15}, {"name": "Connecticut, United States", "state": "Connecticut", "country": "United States", "code": "US", "lat": 41.6, "lng": -72.7, "count": 15}, {"name": "Alabama, United States", "state": "Alabama", "country": "United States", "code": "US", "lat": 32.3, "lng": -86.9, "count": 10}, {"name": "Tennessee, United States", "state": "Tennessee", "country": "United States", "code": "US", "lat": 35.5, "lng": -86.6, "count": 10}, {"name": "Indiana, United States", "state": "Indiana", "country": "United States", "code": "US", "lat": 40.0, "lng": -86.1, "count": 9}, {"name": "Kentucky, United States", "state": "Kentucky", "country": "United States", "code": "US", "lat": 37.8, "lng": -84.3, "count": 8}, {"name": "South Carolina, United States", "state": "South Carolina", "country": "United States", "code": "US", "lat": 34.0, "lng": -81.0, "count": 8}, {"name": "Oklahoma, United States", "state": "Oklahoma", "country": "United States", "code": "US", "lat": 35.0, "lng": -97.1, "count": 6}, {"name": "New Mexico, United States", "state": "New Mexico", "country": "United States", "code": "US", "lat": 34.5, "lng": -105.9, "count": 6}, {"name": "Maryland, United States", "state": "Maryland", "country": "United States", "code": "US", "lat": 39.0, "lng": -76.6, "count": 5}, {"name": "Puerto Rico, United States", "state": "Puerto Rico", "country": "United States", "code": "US", "lat": 18.2, "lng": -66.5, "count": 5}, {"name": "Idaho, United States", "state": "Idaho", "country": "United States", "code": "US", "lat": 44.1, "lng": -114.7, "count": 5}, {"name": "Montana, United States", "state": "Montana", "country": "United States", "code": "US", "lat": 47.0, "lng": -110.4, "count": 5}, {"name": "Wisconsin, United States", "state": "Wisconsin", "country": "United States", "code": "US", "lat": 44.5, "lng": -89.5, "count": 4}, {"name": "South Dakota, United States", "state": "South Dakota", "country": "United States", "code": "US", "lat": 43.9, "lng": -99.9, "count": 3}, {"name": "Nebraska, United States", "state": "Nebraska", "country": "United States", "code": "US", "lat": 41.5, "lng": -99.9, "count": 3}, {"name": "Iowa, United States", "state": "Iowa", "country": "United States", "code": "US", "lat": 41.9, "lng": -93.1, "count": 3}, {"name": "Arkansas, United States", "state": "Arkansas", "country": "United States", "code": "US", "lat": 35.2, "lng": -91.8, "count": 3}, {"name": "Kansas, United States", "state": "Kansas", "country": "United States", "code": "US", "lat": 38.5, "lng": -98.8, "count": 3}, {"name": "New Hampshire, United States", "state": "New Hampshire", "country": "United States", "code": "US", "lat": 43.2, "lng": -71.5, "count": 3}, {"name": "Rhode Island, United States", "state": "Rhode Island", "country": "United States", "code": "US", "lat": 41.6, "lng": -71.5, "count": 2}, {"name": "Mississippi, United States", "state": "Mississippi", "country": "United States", "code": "US", "lat": 32.4, "lng": -89.7, "count": 2}, {"name": "Vermont, United States", "state": "Vermont", "country": "United States", "code": "US", "lat": 44.0, "lng": -72.7, "count": 2}, {"name": "District of Columbia, United States", "state": "District of Columbia", "country": "United States", "code": "US", "lat": 38.9, "lng": -77.0, "count": 2}, {"name": "Maine, United States", "state": "Maine", "country": "United States", "code": "US", "lat": 45.3, "lng": -69.0, "count": 1}, {"name": "Hawaii, United States", "state": "Hawaii", "country": "United States", "code": "US", "lat": 19.9, "lng": -155.6, "count": 1}, {"name": "Louisiana, United States", "state": "Louisiana", "country": "United States", "code": "US", "lat": 31.2, "lng": -92.1, "count": 1}, {"name": "Ontario, Canada", "state": "Ontario", "country": "Canada", "code": "CA", "lat": 51.3, "lng": -85.3, "count": 181}, {"name": "British Columbia, Canada", "state": "British Columbia", "country": "Canada", "code": "CA", "lat": 53.7, "lng": -127.6, "count": 67}, {"name": "Quebec, Canada", "state": "Quebec", "country": "Canada", "code": "CA", "lat": 52.9, "lng": -73.5, "count": 51}, {"name": "Alberta, Canada", "state": "Alberta", "country": "Canada", "code": "CA", "lat": 53.9, "lng": -116.6, "count": 11}, {"name": "Manitoba, Canada", "state": "Manitoba", "country": "Canada", "code": "CA", "lat": 53.8, "lng": -98.8, "count": 9}, {"name": "Nova Scotia, Canada", "state": "Nova Scotia", "country": "Canada", "code": "CA", "lat": 44.7, "lng": -63.7, "count": 5}, {"name": "Saskatchewan, Canada", "state": "Saskatchewan", "country": "Canada", "code": "CA", "lat": 52.9, "lng": -106.5, "count": 2}, {"name": "New Brunswick, Canada", "state": "New Brunswick", "country": "Canada", "code": "CA", "lat": 46.5, "lng": -66.2, "count": 2}, {"name": "Newfoundland and Labrador, Canada", "state": "Newfoundland and Labrador", "country": "Canada", "code": "CA", "lat": 53.1, "lng": -57.7, "count": 1}, {"name": "Gujarat, India", "state": "Gujarat", "country": "India", "code": "IN", "lat": 22.3, "lng": 71.2, "count": 121}, {"name": "Karnataka, India", "state": "Karnataka", "country": "India", "code": "IN", "lat": 15.3, "lng": 75.7, "count": 98}, {"name": "Maharashtra, India", "state": "Maharashtra", "country": "India", "code": "IN", "lat": 19.8, "lng": 75.3, "count": 76}, {"name": "Haryana, India", "state": "Haryana", "country": "India", "code": "IN", "lat": 29.1, "lng": 76.1, "count": 57}, {"name": "Delhi, India", "state": "Delhi", "country": "India", "code": "IN", "lat": 28.7, "lng": 77.1, "count": 48}, {"name": "Punjab, India", "state": "Punjab", "country": "India", "code": "IN", "lat": 31.1, "lng": 75.3, "count": 36}, {"name": "Rajasthan, India", "state": "Rajasthan", "country": "India", "code": "IN", "lat": 27.0, "lng": 74.2, "count": 35}, {"name": "Uttar Pradesh, India", "state": "Uttar Pradesh", "country": "India", "code": "IN", "lat": 27.0, "lng": 80.9, "count": 32}, {"name": "Tamil Nadu, India", "state": "Tamil Nadu", "country": "India", "code": "IN", "lat": 11.1, "lng": 78.7, "count": 31}, {"name": "Madhya Pradesh, India", "state": "Madhya Pradesh", "country": "India", "code": "IN", "lat": 22.9, "lng": 78.7, "count": 26}, {"name": "Kerala, India", "state": "Kerala", "country": "India", "code": "IN", "lat": 10.9, "lng": 76.3, "count": 21}, {"name": "Telangana, India", "state": "Telangana", "country": "India", "code": "IN", "lat": 18.1, "lng": 79.0, "count": 13}, {"name": "West Bengal, India", "state": "West Bengal", "country": "India", "code": "IN", "lat": 22.9, "lng": 87.9, "count": 9}, {"name": "Chandigarh, India", "state": "Chandigarh", "country": "India", "code": "IN", "lat": 30.7, "lng": 76.8, "count": 6}, {"name": "Bihar, India", "state": "Bihar", "country": "India", "code": "IN", "lat": 25.1, "lng": 85.3, "count": 4}, {"name": "Chhattisgarh, India", "state": "Chhattisgarh", "country": "India", "code": "IN", "lat": 21.3, "lng": 81.6, "count": 4}, {"name": "Odisha, India", "state": "Odisha", "country": "India", "code": "IN", "lat": 20.9, "lng": 84.8, "count": 3}, {"name": "Himachal Pradesh, India", "state": "Himachal Pradesh", "country": "India", "code": "IN", "lat": 31.1, "lng": 77.2, "count": 2}, {"name": "Uttarakhand, India", "state": "Uttarakhand", "country": "India", "code": "IN", "lat": 30.1, "lng": 79.3, "count": 2}, {"name": "Puducherry, India", "state": "Puducherry", "country": "India", "code": "IN", "lat": 11.9, "lng": 79.8, "count": 1}, {"name": "Goa, India", "state": "Goa", "country": "India", "code": "IN", "lat": 15.3, "lng": 74.0, "count": 1}, {"name": "Assam, India", "state": "Assam", "country": "India", "code": "IN", "lat": 26.2, "lng": 92.9, "count": 1}, {"name": "Jharkhand, India", "state": "Jharkhand", "country": "India", "code": "IN", "lat": 23.6, "lng": 85.3, "count": 1}, {"name": "Germany", "country": "Germany", "code": "DE", "lat": 51.2, "lng": 10.5, "count": 203}, {"name": "Australia", "country": "Australia", "code": "AU", "lat": -25.3, "lng": 133.8, "count": 162}, {"name": "China", "country": "China", "code": "CN", "lat": 35.9, "lng": 104.2, "count": 158}, {"name": "France", "country": "France", "code": "FR", "lat": 46.2, "lng": 2.2, "count": 136}, {"name": "Singapore", "country": "Singapore", "code": "SG", "lat": 1.4, "lng": 103.8, "count": 111}, {"name": "Netherlands", "country": "Netherlands", "code": "NL", "lat": 52.1, "lng": 5.3, "count": 106}, {"name": "Israel", "country": "Israel", "code": "IL", "lat": 31.0, "lng": 34.9, "count": 95}, {"name": "Japan", "country": "Japan", "code": "JP", "lat": 36.2, "lng": 138.3, "count": 83}, {"name": "Hong Kong", "country": "Hong Kong", "code": "HK", "lat": 22.4, "lng": 114.1, "count": 78}, {"name": "Pakistan", "country": "Pakistan", "code": "PK", "lat": 30.4, "lng": 69.3, "count": 70}, {"name": "Spain", "country": "Spain", "code": "ES", "lat": 40.5, "lng": -3.7, "count": 66}, {"name": "Italy", "country": "Italy", "code": "IT", "lat": 41.9, "lng": 12.6, "count": 61}, {"name": "Lithuania", "country": "Lithuania", "code": "LT", "lat": 55.2, "lng": 23.9, "count": 60}, {"name": "Turkey", "country": "Turkey", "code": "TR", "lat": 38.9, "lng": 35.2, "count": 60}, {"name": "Poland", "country": "Poland", "code": "PL", "lat": 51.9, "lng": 19.1, "count": 59}, {"name": "United Arab Emirates", "country": "United Arab Emirates", "code": "AE", "lat": 23.4, "lng": 53.8, "count": 53}, {"name": "Sweden", "country": "Sweden", "code": "SE", "lat": 60.1, "lng": 18.6, "count": 47}, {"name": "Denmark", "country": "Denmark", "code": "DK", "lat": 56.3, "lng": 9.5, "count": 44}, {"name": "Bangladesh", "country": "Bangladesh", "code": "BD", "lat": 23.7, "lng": 90.4, "count": 43}, {"name": "Romania", "country": "Romania", "code": "RO", "lat": 45.9, "lng": 25.0, "count": 42}, {"name": "Brazil", "country": "Brazil", "code": "BR", "lat": -14.2, "lng": -51.9, "count": 38}, {"name": "Mexico", "country": "Mexico", "code": "MX", "lat": 23.6, "lng": -102.6, "count": 35}, {"name": "Ukraine", "country": "Ukraine", "code": "UA", "lat": 48.4, "lng": 31.2, "count": 35}, {"name": "New Zealand", "country": "New Zealand", "code": "NZ", "lat": -40.9, "lng": 174.9, "count": 34}, {"name": "Bulgaria", "country": "Bulgaria", "code": "BG", "lat": 42.7, "lng": 25.5, "count": 30}, {"name": "Estonia", "country": "Estonia", "code": "EE", "lat": 58.6, "lng": 25.0, "count": 29}, {"name": "Switzerland", "country": "Switzerland", "code": "CH", "lat": 46.8, "lng": 8.2, "count": 27}, {"name": "Ireland", "country": "Ireland", "code": "IE", "lat": 53.1, "lng": -8.2, "count": 24}, {"name": "Chile", "country": "Chile", "code": "CL", "lat": -35.7, "lng": -71.5, "count": 23}, {"name": "Malaysia", "country": "Malaysia", "code": "MY", "lat": 4.2, "lng": 101.9, "count": 22}, {"name": "Austria", "country": "Austria", "code": "AT", "lat": 47.5, "lng": 14.6, "count": 21}, {"name": "Portugal", "country": "Portugal", "code": "PT", "lat": 39.4, "lng": -8.2, "count": 19}, {"name": "Georgia", "country": "Georgia", "code": "GE", "lat": 42.3, "lng": 43.4, "count": 18}, {"name": "Finland", "country": "Finland", "code": "FI", "lat": 61.9, "lng": 25.7, "count": 18}, {"name": "Hungary", "country": "Hungary", "code": "HU", "lat": 47.2, "lng": 19.5, "count": 18}, {"name": "Morocco", "country": "Morocco", "code": "MA", "lat": 31.8, "lng": -7.1, "count": 17}, {"name": "South Africa", "country": "South Africa", "code": "ZA", "lat": -30.6, "lng": 22.9, "count": 17}, {"name": "Norway", "country": "Norway", "code": "NO", "lat": 60.5, "lng": 8.5, "count": 16}, {"name": "Colombia", "country": "Colombia", "code": "CO", "lat": 4.6, "lng": -74.3, "count": 16}, {"name": "Egypt", "country": "Egypt", "code": "EG", "lat": 26.8, "lng": 30.8, "count": 15}, {"name": "Greece", "country": "Greece", "code": "GR", "lat": 39.1, "lng": 21.8, "count": 14}, {"name": "Taiwan", "country": "Taiwan", "code": "TW", "lat": 23.7, "lng": 121.0, "count": 13}, {"name": "Latvia", "country": "Latvia", "code": "LV", "lat": 56.9, "lng": 24.6, "count": 12}, {"name": "Slovenia", "country": "Slovenia", "code": "SI", "lat": 46.2, "lng": 14.9, "count": 12}, {"name": "South Korea", "country": "South Korea", "code": "KR", "lat": 35.9, "lng": 127.8, "count": 12}, {"name": "Armenia", "country": "Armenia", "code": "AM", "lat": 40.1, "lng": 45.0, "count": 12}, {"name": "Indonesia", "country": "Indonesia", "code": "ID", "lat": -0.8, "lng": 113.9, "count": 11}, {"name": "Belgium", "country": "Belgium", "code": "BE", "lat": 50.5, "lng": 4.5, "count": 11}, {"name": "Cyprus", "country": "Cyprus", "code": "CY", "lat": 35.1, "lng": 33.4, "count": 10}, {"name": "Slovakia", "country": "Slovakia", "code": "SK", "lat": 48.7, "lng": 19.7, "count": 9}, {"name": "Czech Republic", "country": "Czech Republic", "code": "CZ", "lat": 49.8, "lng": 15.5, "count": 9}, {"name": "Czechia", "country": "Czechia", "code": "CZ", "lat": 49.8, "lng": 15.5, "count": 9}, {"name": "Serbia", "country": "Serbia", "code": "RS", "lat": 44.0, "lng": 21.0, "count": 8}, {"name": "Thailand", "country": "Thailand", "code": "TH", "lat": 15.9, "lng": 100.9, "count": 8}, {"name": "Argentina", "country": "Argentina", "code": "AR", "lat": -38.4, "lng": -63.6, "count": 7}, {"name": "Croatia", "country": "Croatia", "code": "HR", "lat": 45.1, "lng": 15.2, "count": 6}, {"name": "Nepal", "country": "Nepal", "code": "NP", "lat": 28.4, "lng": 84.1, "count": 6}, {"name": "Uruguay", "country": "Uruguay", "code": "UY", "lat": -32.5, "lng": -55.8, "count": 5}, {"name": "Peru", "country": "Peru", "code": "PE", "lat": -9.2, "lng": -75.0, "count": 5}, {"name": "Philippines", "country": "Philippines", "code": "PH", "lat": 12.9, "lng": 121.8, "count": 5}, {"name": "Lebanon", "country": "Lebanon", "code": "LB", "lat": 33.9, "lng": 35.9, "count": 4}, {"name": "Jordan", "country": "Jordan", "code": "JO", "lat": 30.6, "lng": 36.2, "count": 4}, {"name": "Sri Lanka", "country": "Sri Lanka", "code": "LK", "lat": 7.9, "lng": 80.8, "count": 4}, {"name": "Bosnia and Herzegovina", "country": "Bosnia and Herzegovina", "code": "BA", "lat": 43.9, "lng": 17.7, "count": 4}, {"name": "Nigeria", "country": "Nigeria", "code": "NG", "lat": 9.1, "lng": 8.7, "count": 4}, {"name": "Kazakhstan", "country": "Kazakhstan", "code": "KZ", "lat": 48.0, "lng": 68.0, "count": 4}, {"name": "Saudi Arabia", "country": "Saudi Arabia", "code": "SA", "lat": 23.9, "lng": 45.1, "count": 4}, {"name": "British Virgin Islands", "country": "British Virgin Islands", "code": "VG", "lat": 18.4, "lng": -64.6, "count": 3}, {"name": "Cambodia", "country": "Cambodia", "code": "KH", "lat": 12.6, "lng": 105.0, "count": 3}, {"name": "Kenya", "country": "Kenya", "code": "KE", "lat": -0.0, "lng": 37.9, "count": 3}, {"name": "Uzbekistan", "country": "Uzbekistan", "code": "UZ", "lat": 41.4, "lng": 64.6, "count": 3}, {"name": "Kyrgyzstan", "country": "Kyrgyzstan", "code": "KG", "lat": 41.2, "lng": 74.8, "count": 2}, {"name": "Moldova", "country": "Moldova", "code": "MD", "lat": 47.4, "lng": 28.4, "count": 2}, {"name": "Iceland", "country": "Iceland", "code": "IS", "lat": 64.9, "lng": -19.0, "count": 2}, {"name": "Isle of Man", "country": "Isle of Man", "code": "IM", "lat": 54.2, "lng": -4.5, "count": 2}, {"name": "North Macedonia", "country": "North Macedonia", "code": "MK", "lat": 41.5, "lng": 21.7, "count": 2}, {"name": "Guatemala", "country": "Guatemala", "code": "GT", "lat": 15.8, "lng": -90.2, "count": 2}, {"name": "Malta", "country": "Malta", "code": "MT", "lat": 35.9, "lng": 14.4, "count": 2}, {"name": "Palestine", "country": "Palestine", "code": "PS", "lat": 31.9, "lng": 35.2, "count": 1}, {"name": "Mauritius", "country": "Mauritius", "code": "MU", "lat": -20.3, "lng": 57.6, "count": 1}, {"name": "Panama", "country": "Panama", "code": "PA", "lat": 8.5, "lng": -80.8, "count": 1}, {"name": "Venezuela", "country": "Venezuela", "code": "VE", "lat": 6.4, "lng": -66.6, "count": 1}, {"name": "Bahrain", "country": "Bahrain", "code": "BH", "lat": 26.1, "lng": 50.6, "count": 1}, {"name": "Cameroon", "country": "Cameroon", "code": "CM", "lat": 7.4, "lng": 12.4, "count": 1}, {"name": "Luxembourg", "country": "Luxembourg", "code": "LU", "lat": 49.8, "lng": 6.1, "count": 1}, {"name": "Andorra", "country": "Andorra", "code": "AD", "lat": 42.5, "lng": 1.5, "count": 1}, {"name": "Cayman Islands", "country": "Cayman Islands", "code": "KY", "lat": 19.5, "lng": -80.6, "count": 1}, {"name": "San Marino", "country": "San Marino", "code": "SM", "lat": 43.9, "lng": 12.5, "count": 1}, {"name": "Ghana", "country": "Ghana", "code": "GH", "lat": 7.9, "lng": -1.0, "count": 1}, {"name": "Kuwait", "country": "Kuwait", "code": "KW", "lat": 29.3, "lng": 47.5, "count": 1}, {"name": "Costa Rica", "country": "Costa Rica", "code": "CR", "lat": 9.7, "lng": -83.8, "count": 1}, {"name": "Bahamas", "country": "Bahamas", "code": "BS", "lat": 25.0, "lng": -77.4, "count": 1}, {"name": "Gibraltar", "country": "Gibraltar", "code": "GI", "lat": 36.1, "lng": -5.4, "count": 1}, {"name": "Benin", "country": "Benin", "code": "BJ", "lat": 9.3, "lng": 2.3, "count": 1}],
+            top: [{"name": "Hanoi, Vietnam", "state": "Hanoi", "country": "Vietnam", "code": "VN", "lat": 21.0, "lng": 105.8, "count": 83}, {"name": "Ho Chi Minh, Vietnam", "state": "Ho Chi Minh", "country": "Vietnam", "code": "VN", "lat": 10.8, "lng": 106.6, "count": 11}, {"name": "Thai Nguyen, Vietnam", "state": "Thai Nguyen", "country": "Vietnam", "code": "VN", "lat": 21.6, "lng": 105.8, "count": 7}, {"name": "Khanh Hoa, Vietnam", "state": "Khanh Hoa", "country": "Vietnam", "code": "VN", "lat": 12.3, "lng": 109.0, "count": 1}, {"name": "Binh Dinh, Vietnam", "state": "Binh Dinh", "country": "Vietnam", "code": "VN", "lat": 14.2, "lng": 108.9, "count": 1}, {"name": "England, United Kingdom", "state": "England", "country": "United Kingdom", "code": "GB", "lat": 52.5, "lng": -1.5, "count": 59}, {"name": "Wales, United Kingdom", "state": "Wales", "country": "United Kingdom", "code": "GB", "lat": 52.1, "lng": -3.8, "count": 2}, {"name": "Northern Ireland, United Kingdom", "state": "Northern Ireland", "country": "United Kingdom", "code": "GB", "lat": 54.6, "lng": -6.7, "count": 1}, {"name": "Scotland, United Kingdom", "state": "Scotland", "country": "United Kingdom", "code": "GB", "lat": 56.5, "lng": -4.2, "count": 1}, {"name": "California, United States", "state": "California", "country": "United States", "code": "US", "lat": 36.7, "lng": -119.4, "count": 106}, {"name": "Delaware, United States", "state": "Delaware", "country": "United States", "code": "US", "lat": 39.0, "lng": -75.5, "count": 54}, {"name": "New York, United States", "state": "New York", "country": "United States", "code": "US", "lat": 43.0, "lng": -75.5, "count": 38}, {"name": "Florida, United States", "state": "Florida", "country": "United States", "code": "US", "lat": 27.8, "lng": -81.8, "count": 18}, {"name": "Texas, United States", "state": "Texas", "country": "United States", "code": "US", "lat": 31.0, "lng": -100.0, "count": 18}, {"name": "Wyoming, United States", "state": "Wyoming", "country": "United States", "code": "US", "lat": 43.0, "lng": -107.5, "count": 15}, {"name": "Washington, United States", "state": "Washington", "country": "United States", "code": "US", "lat": 47.4, "lng": -120.5, "count": 14}, {"name": "Massachusetts, United States", "state": "Massachusetts", "country": "United States", "code": "US", "lat": 42.4, "lng": -71.4, "count": 11}, {"name": "North Carolina, United States", "state": "North Carolina", "country": "United States", "code": "US", "lat": 35.5, "lng": -80.0, "count": 11}, {"name": "Minnesota, United States", "state": "Minnesota", "country": "United States", "code": "US", "lat": 46.0, "lng": -94.6, "count": 10}, {"name": "Georgia, United States", "state": "Georgia", "country": "United States", "code": "US", "lat": 32.7, "lng": -83.5, "count": 10}, {"name": "Illinois, United States", "state": "Illinois", "country": "United States", "code": "US", "lat": 40.0, "lng": -89.0, "count": 8}, {"name": "Nevada, United States", "state": "Nevada", "country": "United States", "code": "US", "lat": 38.8, "lng": -116.4, "count": 7}, {"name": "Utah, United States", "state": "Utah", "country": "United States", "code": "US", "lat": 39.3, "lng": -111.7, "count": 6}, {"name": "Colorado, United States", "state": "Colorado", "country": "United States", "code": "US", "lat": 39.0, "lng": -105.5, "count": 6}, {"name": "Ohio, United States", "state": "Ohio", "country": "United States", "code": "US", "lat": 40.4, "lng": -82.9, "count": 5}, {"name": "Michigan, United States", "state": "Michigan", "country": "United States", "code": "US", "lat": 44.3, "lng": -85.6, "count": 5}, {"name": "Missouri, United States", "state": "Missouri", "country": "United States", "code": "US", "lat": 38.5, "lng": -92.3, "count": 4}, {"name": "Pennsylvania, United States", "state": "Pennsylvania", "country": "United States", "code": "US", "lat": 41.2, "lng": -77.2, "count": 4}, {"name": "New Jersey, United States", "state": "New Jersey", "country": "United States", "code": "US", "lat": 40.1, "lng": -74.5, "count": 4}, {"name": "Arizona, United States", "state": "Arizona", "country": "United States", "code": "US", "lat": 34.0, "lng": -111.1, "count": 4}, {"name": "Oregon, United States", "state": "Oregon", "country": "United States", "code": "US", "lat": 44.0, "lng": -120.5, "count": 3}, {"name": "South Dakota, United States", "state": "South Dakota", "country": "United States", "code": "US", "lat": 43.9, "lng": -99.9, "count": 2}, {"name": "Virginia, United States", "state": "Virginia", "country": "United States", "code": "US", "lat": 37.4, "lng": -78.7, "count": 2}, {"name": "Indiana, United States", "state": "Indiana", "country": "United States", "code": "US", "lat": 40.0, "lng": -86.1, "count": 2}, {"name": "Connecticut, United States", "state": "Connecticut", "country": "United States", "code": "US", "lat": 41.6, "lng": -72.7, "count": 2}, {"name": "Puerto Rico, United States", "state": "Puerto Rico", "country": "United States", "code": "US", "lat": 18.2, "lng": -66.5, "count": 2}, {"name": "New Mexico, United States", "state": "New Mexico", "country": "United States", "code": "US", "lat": 34.5, "lng": -105.9, "count": 2}, {"name": "Tennessee, United States", "state": "Tennessee", "country": "United States", "code": "US", "lat": 35.5, "lng": -86.6, "count": 1}, {"name": "Kansas, United States", "state": "Kansas", "country": "United States", "code": "US", "lat": 38.5, "lng": -98.8, "count": 1}, {"name": "New Hampshire, United States", "state": "New Hampshire", "country": "United States", "code": "US", "lat": 43.2, "lng": -71.5, "count": 1}, {"name": "Oklahoma, United States", "state": "Oklahoma", "country": "United States", "code": "US", "lat": 35.0, "lng": -97.1, "count": 1}, {"name": "District of Columbia, United States", "state": "District of Columbia", "country": "United States", "code": "US", "lat": 38.9, "lng": -77.0, "count": 1}, {"name": "Alabama, United States", "state": "Alabama", "country": "United States", "code": "US", "lat": 32.3, "lng": -86.9, "count": 1}, {"name": "Montana, United States", "state": "Montana", "country": "United States", "code": "US", "lat": 47.0, "lng": -110.4, "count": 1}, {"name": "Nebraska, United States", "state": "Nebraska", "country": "United States", "code": "US", "lat": 41.5, "lng": -99.9, "count": 1}, {"name": "Kentucky, United States", "state": "Kentucky", "country": "United States", "code": "US", "lat": 37.8, "lng": -84.3, "count": 1}, {"name": "Ontario, Canada", "state": "Ontario", "country": "Canada", "code": "CA", "lat": 51.3, "lng": -85.3, "count": 46}, {"name": "British Columbia, Canada", "state": "British Columbia", "country": "Canada", "code": "CA", "lat": 53.7, "lng": -127.6, "count": 25}, {"name": "Quebec, Canada", "state": "Quebec", "country": "Canada", "code": "CA", "lat": 52.9, "lng": -73.5, "count": 9}, {"name": "Manitoba, Canada", "state": "Manitoba", "country": "Canada", "code": "CA", "lat": 53.8, "lng": -98.8, "count": 2}, {"name": "Nova Scotia, Canada", "state": "Nova Scotia", "country": "Canada", "code": "CA", "lat": 44.7, "lng": -63.7, "count": 1}, {"name": "Gujarat, India", "state": "Gujarat", "country": "India", "code": "IN", "lat": 22.3, "lng": 71.2, "count": 24}, {"name": "Karnataka, India", "state": "Karnataka", "country": "India", "code": "IN", "lat": 15.3, "lng": 75.7, "count": 24}, {"name": "Maharashtra, India", "state": "Maharashtra", "country": "India", "code": "IN", "lat": 19.8, "lng": 75.3, "count": 21}, {"name": "Haryana, India", "state": "Haryana", "country": "India", "code": "IN", "lat": 29.1, "lng": 76.1, "count": 11}, {"name": "Delhi, India", "state": "Delhi", "country": "India", "code": "IN", "lat": 28.7, "lng": 77.1, "count": 11}, {"name": "Kerala, India", "state": "Kerala", "country": "India", "code": "IN", "lat": 10.9, "lng": 76.3, "count": 6}, {"name": "Uttar Pradesh, India", "state": "Uttar Pradesh", "country": "India", "code": "IN", "lat": 27.0, "lng": 80.9, "count": 6}, {"name": "Punjab, India", "state": "Punjab", "country": "India", "code": "IN", "lat": 31.1, "lng": 75.3, "count": 5}, {"name": "Tamil Nadu, India", "state": "Tamil Nadu", "country": "India", "code": "IN", "lat": 11.1, "lng": 78.7, "count": 4}, {"name": "Rajasthan, India", "state": "Rajasthan", "country": "India", "code": "IN", "lat": 27.0, "lng": 74.2, "count": 4}, {"name": "Madhya Pradesh, India", "state": "Madhya Pradesh", "country": "India", "code": "IN", "lat": 22.9, "lng": 78.7, "count": 2}, {"name": "Chandigarh, India", "state": "Chandigarh", "country": "India", "code": "IN", "lat": 30.7, "lng": 76.8, "count": 2}, {"name": "Odisha, India", "state": "Odisha", "country": "India", "code": "IN", "lat": 20.9, "lng": 84.8, "count": 1}, {"name": "West Bengal, India", "state": "West Bengal", "country": "India", "code": "IN", "lat": 22.9, "lng": 87.9, "count": 1}, {"name": "Telangana, India", "state": "Telangana", "country": "India", "code": "IN", "lat": 18.1, "lng": 79.0, "count": 1}, {"name": "Bihar, India", "state": "Bihar", "country": "India", "code": "IN", "lat": 25.1, "lng": 85.3, "count": 1}, {"name": "Israel", "country": "Israel", "code": "IL", "lat": 31.0, "lng": 34.9, "count": 28}, {"name": "Singapore", "country": "Singapore", "code": "SG", "lat": 1.4, "lng": 103.8, "count": 28}, {"name": "Australia", "country": "Australia", "code": "AU", "lat": -25.3, "lng": 133.8, "count": 26}, {"name": "Germany", "country": "Germany", "code": "DE", "lat": 51.2, "lng": 10.5, "count": 22}, {"name": "France", "country": "France", "code": "FR", "lat": 46.2, "lng": 2.2, "count": 20}, {"name": "China", "country": "China", "code": "CN", "lat": 35.9, "lng": 104.2, "count": 17}, {"name": "Hong Kong", "country": "Hong Kong", "code": "HK", "lat": 22.4, "lng": 114.1, "count": 17}, {"name": "Lithuania", "country": "Lithuania", "code": "LT", "lat": 55.2, "lng": 23.9, "count": 13}, {"name": "Netherlands", "country": "Netherlands", "code": "NL", "lat": 52.1, "lng": 5.3, "count": 10}, {"name": "Romania", "country": "Romania", "code": "RO", "lat": 45.9, "lng": 25.0, "count": 10}, {"name": "Poland", "country": "Poland", "code": "PL", "lat": 51.9, "lng": 19.1, "count": 9}, {"name": "Estonia", "country": "Estonia", "code": "EE", "lat": 58.6, "lng": 25.0, "count": 9}, {"name": "Spain", "country": "Spain", "code": "ES", "lat": 40.5, "lng": -3.7, "count": 9}, {"name": "United Arab Emirates", "country": "United Arab Emirates", "code": "AE", "lat": 23.4, "lng": 53.8, "count": 9}, {"name": "Italy", "country": "Italy", "code": "IT", "lat": 41.9, "lng": 12.6, "count": 8}, {"name": "Turkey", "country": "Turkey", "code": "TR", "lat": 38.9, "lng": 35.2, "count": 8}, {"name": "Bangladesh", "country": "Bangladesh", "code": "BD", "lat": 23.7, "lng": 90.4, "count": 7}, {"name": "Bulgaria", "country": "Bulgaria", "code": "BG", "lat": 42.7, "lng": 25.5, "count": 7}, {"name": "Japan", "country": "Japan", "code": "JP", "lat": 36.2, "lng": 138.3, "count": 5}, {"name": "Malaysia", "country": "Malaysia", "code": "MY", "lat": 4.2, "lng": 101.9, "count": 5}, {"name": "Pakistan", "country": "Pakistan", "code": "PK", "lat": 30.4, "lng": 69.3, "count": 5}, {"name": "Norway", "country": "Norway", "code": "NO", "lat": 60.5, "lng": 8.5, "count": 4}, {"name": "Finland", "country": "Finland", "code": "FI", "lat": 61.9, "lng": 25.7, "count": 4}, {"name": "Ireland", "country": "Ireland", "code": "IE", "lat": 53.1, "lng": -8.2, "count": 4}, {"name": "Denmark", "country": "Denmark", "code": "DK", "lat": 56.3, "lng": 9.5, "count": 4}, {"name": "Brazil", "country": "Brazil", "code": "BR", "lat": -14.2, "lng": -51.9, "count": 4}, {"name": "Ukraine", "country": "Ukraine", "code": "UA", "lat": 48.4, "lng": 31.2, "count": 4}, {"name": "Switzerland", "country": "Switzerland", "code": "CH", "lat": 46.8, "lng": 8.2, "count": 4}, {"name": "Hungary", "country": "Hungary", "code": "HU", "lat": 47.2, "lng": 19.5, "count": 4}, {"name": "Latvia", "country": "Latvia", "code": "LV", "lat": 56.9, "lng": 24.6, "count": 3}, {"name": "New Zealand", "country": "New Zealand", "code": "NZ", "lat": -40.9, "lng": 174.9, "count": 3}, {"name": "Taiwan", "country": "Taiwan", "code": "TW", "lat": 23.7, "lng": 121.0, "count": 3}, {"name": "Georgia", "country": "Georgia", "code": "GE", "lat": 42.3, "lng": 43.4, "count": 3}, {"name": "Slovenia", "country": "Slovenia", "code": "SI", "lat": 46.2, "lng": 14.9, "count": 3}, {"name": "Slovakia", "country": "Slovakia", "code": "SK", "lat": 48.7, "lng": 19.7, "count": 3}, {"name": "Thailand", "country": "Thailand", "code": "TH", "lat": 15.9, "lng": 100.9, "count": 2}, {"name": "Indonesia", "country": "Indonesia", "code": "ID", "lat": -0.8, "lng": 113.9, "count": 2}, {"name": "Sri Lanka", "country": "Sri Lanka", "code": "LK", "lat": 7.9, "lng": 80.8, "count": 2}, {"name": "Czech Republic", "country": "Czech Republic", "code": "CZ", "lat": 49.8, "lng": 15.5, "count": 2}, {"name": "Sweden", "country": "Sweden", "code": "SE", "lat": 60.1, "lng": 18.6, "count": 2}, {"name": "Armenia", "country": "Armenia", "code": "AM", "lat": 40.1, "lng": 45.0, "count": 2}, {"name": "Cyprus", "country": "Cyprus", "code": "CY", "lat": 35.1, "lng": 33.4, "count": 2}, {"name": "Czechia", "country": "Czechia", "code": "CZ", "lat": 49.8, "lng": 15.5, "count": 2}, {"name": "Mexico", "country": "Mexico", "code": "MX", "lat": 23.6, "lng": -102.6, "count": 2}, {"name": "Portugal", "country": "Portugal", "code": "PT", "lat": 39.4, "lng": -8.2, "count": 2}, {"name": "Chile", "country": "Chile", "code": "CL", "lat": -35.7, "lng": -71.5, "count": 1}, {"name": "Philippines", "country": "Philippines", "code": "PH", "lat": 12.9, "lng": 121.8, "count": 1}, {"name": "Nepal", "country": "Nepal", "code": "NP", "lat": 28.4, "lng": 84.1, "count": 1}, {"name": "Bosnia and Herzegovina", "country": "Bosnia and Herzegovina", "code": "BA", "lat": 43.9, "lng": 17.7, "count": 1}, {"name": "Austria", "country": "Austria", "code": "AT", "lat": 47.5, "lng": 14.6, "count": 1}, {"name": "South Africa", "country": "South Africa", "code": "ZA", "lat": -30.6, "lng": 22.9, "count": 1}, {"name": "Uruguay", "country": "Uruguay", "code": "UY", "lat": -32.5, "lng": -55.8, "count": 1}, {"name": "Ghana", "country": "Ghana", "code": "GH", "lat": 7.9, "lng": -1.0, "count": 1}, {"name": "Jordan", "country": "Jordan", "code": "JO", "lat": 30.6, "lng": 36.2, "count": 1}, {"name": "Isle of Man", "country": "Isle of Man", "code": "IM", "lat": 54.2, "lng": -4.5, "count": 1}, {"name": "Greece", "country": "Greece", "code": "GR", "lat": 39.1, "lng": 21.8, "count": 1}, {"name": "Moldova", "country": "Moldova", "code": "MD", "lat": 47.4, "lng": 28.4, "count": 1}, {"name": "Colombia", "country": "Colombia", "code": "CO", "lat": 4.6, "lng": -74.3, "count": 1}, {"name": "Belgium", "country": "Belgium", "code": "BE", "lat": 50.5, "lng": 4.5, "count": 1}, {"name": "Bahamas", "country": "Bahamas", "code": "BS", "lat": 25.0, "lng": -77.4, "count": 1}, {"name": "Saudi Arabia", "country": "Saudi Arabia", "code": "SA", "lat": 23.9, "lng": 45.1, "count": 1}, {"name": "Peru", "country": "Peru", "code": "PE", "lat": -9.2, "lng": -75.0, "count": 1}, {"name": "Morocco", "country": "Morocco", "code": "MA", "lat": 31.8, "lng": -7.1, "count": 1}, {"name": "British Virgin Islands", "country": "British Virgin Islands", "code": "VG", "lat": 18.4, "lng": -64.6, "count": 1}]
+        };
+
+        // Table data
+        const tableData = {"all": {"countries": [{"name": "United States", "count": 2738}, {"name": "India", "count": 1104}, {"name": "United Kingdom", "count": 639}, {"name": "Canada", "count": 536}, {"name": "China", "count": 350}, {"name": "Germany", "count": 320}, {"name": "Australia", "count": 297}, {"name": "Vietnam", "count": 269}, {"name": "France", "count": 248}, {"name": "Japan", "count": 197}, {"name": "Netherlands", "count": 195}, {"name": "Singapore", "count": 169}, {"name": "Hong Kong", "count": 155}, {"name": "Pakistan", "count": 150}, {"name": "Israel", "count": 148}], "europe": [{"name": "United Kingdom", "count": 639}, {"name": "Germany", "count": 320}, {"name": "France", "count": 248}, {"name": "Netherlands", "count": 195}, {"name": "Spain", "count": 138}, {"name": "Italy", "count": 120}, {"name": "Poland", "count": 83}, {"name": "Romania", "count": 82}, {"name": "Sweden", "count": 82}, {"name": "Lithuania", "count": 80}, {"name": "Denmark", "count": 80}, {"name": "Ukraine", "count": 62}, {"name": "Switzerland", "count": 53}, {"name": "Bulgaria", "count": 50}, {"name": "Estonia", "count": 47}], "cities": [{"city": "New York", "state": "New York", "country": "United States", "count": 182}, {"city": "San Francisco", "state": "California", "country": "United States", "count": 139}, {"city": "Toronto", "state": "Ontario", "country": "Canada", "count": 122}, {"city": "Sheridan", "state": "Wyoming", "country": "United States", "count": 77}, {"city": "Austin", "state": "Texas", "country": "United States", "count": 68}, {"city": "Dover", "state": "Delaware", "country": "United States", "count": 66}, {"city": "Los Angeles", "state": "California", "country": "United States", "count": 61}, {"city": "Wilmington", "state": "Delaware", "country": "United States", "count": 54}, {"city": "Vancouver", "state": "British Columbia", "country": "Canada", "count": 43}, {"city": "Miami", "state": "Florida", "country": "United States", "count": 41}, {"city": "Boston", "state": "Massachusetts", "country": "United States", "count": 38}, {"city": "Newark", "state": "Delaware", "country": "United States", "count": 37}, {"city": "Middletown", "state": "Delaware", "country": "United States", "count": 35}, {"city": "Brooklyn", "state": "New York", "country": "United States", "count": 35}, {"city": "San Diego", "state": "California", "country": "United States", "count": 34}], "asia": [{"region": "Gujarat", "country": "India", "count": 196}, {"region": "Hanoi", "country": "Vietnam", "count": 186}, {"region": "Karnataka", "country": "India", "count": 177}, {"region": "Singapore", "country": "Singapore", "count": 169}, {"region": "Maharashtra", "country": "India", "count": 133}, {"region": "Haryana", "country": "India", "count": 99}, {"region": "Delhi", "country": "India", "count": 83}, {"region": "Tamil Nadu", "country": "India", "count": 66}, {"region": "Rajasthan", "country": "India", "count": 66}, {"region": "Uttar Pradesh", "country": "India", "count": 59}, {"region": "Punjab", "country": "India", "count": 59}, {"region": "Ho Chi Minh", "country": "Vietnam", "count": 47}, {"region": "Madhya Pradesh", "country": "India", "count": 43}, {"region": "Kerala", "country": "India", "count": 34}, {"region": "Telangana", "country": "India", "count": 26}], "europeTotal": 2692, "naTotal": 3274, "asiaTotal": 1542, "countryCount": 114}, "reviewed": {"countries": [{"name": "United States", "count": 1690}, {"name": "India", "count": 628}, {"name": "United Kingdom", "count": 367}, {"name": "Canada", "count": 329}, {"name": "Vietnam", "count": 205}, {"name": "Germany", "count": 203}, {"name": "Australia", "count": 162}, {"name": "China", "count": 158}, {"name": "France", "count": 136}, {"name": "Singapore", "count": 111}, {"name": "Netherlands", "count": 106}, {"name": "Israel", "count": 95}, {"name": "Japan", "count": 83}, {"name": "Hong Kong", "count": 78}, {"name": "Pakistan", "count": 70}], "europe": [{"name": "United Kingdom", "count": 367}, {"name": "Germany", "count": 203}, {"name": "France", "count": 136}, {"name": "Netherlands", "count": 106}, {"name": "Spain", "count": 66}, {"name": "Italy", "count": 61}, {"name": "Lithuania", "count": 60}, {"name": "Poland", "count": 59}, {"name": "Sweden", "count": 47}, {"name": "Denmark", "count": 44}, {"name": "Romania", "count": 42}, {"name": "Ukraine", "count": 35}, {"name": "Bulgaria", "count": 30}, {"name": "Estonia", "count": 29}, {"name": "Switzerland", "count": 27}], "cities": [{"city": "New York", "state": "New York", "country": "United States", "count": 112}, {"city": "San Francisco", "state": "California", "country": "United States", "count": 98}, {"city": "Toronto", "state": "Ontario", "country": "Canada", "count": 80}, {"city": "Sheridan", "state": "Wyoming", "country": "United States", "count": 49}, {"city": "Austin", "state": "Texas", "country": "United States", "count": 49}, {"city": "Dover", "state": "Delaware", "country": "United States", "count": 48}, {"city": "Wilmington", "state": "Delaware", "country": "United States", "count": 40}, {"city": "Los Angeles", "state": "California", "country": "United States", "count": 32}, {"city": "Vancouver", "state": "British Columbia", "country": "Canada", "count": 32}, {"city": "Newark", "state": "Delaware", "country": "United States", "count": 27}, {"city": "Boston", "state": "Massachusetts", "country": "United States", "count": 27}, {"city": "Middletown", "state": "Delaware", "country": "United States", "count": 24}, {"city": "Brooklyn", "state": "New York", "country": "United States", "count": 23}, {"city": "Montreal", "state": "Quebec", "country": "Canada", "count": 22}, {"city": "Lewes", "state": "Delaware", "country": "United States", "count": 20}], "asia": [{"region": "Hanoi", "country": "Vietnam", "count": 152}, {"region": "Gujarat", "country": "India", "count": 121}, {"region": "Singapore", "country": "Singapore", "count": 111}, {"region": "Karnataka", "country": "India", "count": 98}, {"region": "Maharashtra", "country": "India", "count": 76}, {"region": "Haryana", "country": "India", "count": 57}, {"region": "Delhi", "country": "India", "count": 48}, {"region": "Punjab", "country": "India", "count": 36}, {"region": "Rajasthan", "country": "India", "count": 35}, {"region": "Uttar Pradesh", "country": "India", "count": 32}, {"region": "Tamil Nadu", "country": "India", "count": 31}, {"region": "Ho Chi Minh", "country": "Vietnam", "count": 27}, {"region": "Madhya Pradesh", "country": "India", "count": 26}, {"region": "Kerala", "country": "India", "count": 21}, {"region": "Telangana", "country": "India", "count": 13}], "europeTotal": 1546, "naTotal": 2019, "asiaTotal": 944, "countryCount": 99}, "top": {"countries": [{"name": "United States", "count": 382}, {"name": "India", "count": 124}, {"name": "Vietnam", "count": 103}, {"name": "Canada", "count": 83}, {"name": "United Kingdom", "count": 63}, {"name": "Israel", "count": 28}, {"name": "Singapore", "count": 28}, {"name": "Australia", "count": 26}, {"name": "Germany", "count": 22}, {"name": "France", "count": 20}, {"name": "China", "count": 17}, {"name": "Hong Kong", "count": 17}, {"name": "Lithuania", "count": 13}, {"name": "Romania", "count": 10}, {"name": "Netherlands", "count": 10}], "europe": [{"name": "United Kingdom", "count": 63}, {"name": "Germany", "count": 22}, {"name": "France", "count": 20}, {"name": "Lithuania", "count": 13}, {"name": "Netherlands", "count": 10}, {"name": "Romania", "count": 10}, {"name": "Estonia", "count": 9}, {"name": "Poland", "count": 9}, {"name": "Spain", "count": 9}, {"name": "Italy", "count": 8}, {"name": "Bulgaria", "count": 7}, {"name": "Finland", "count": 4}, {"name": "Switzerland", "count": 4}, {"name": "Denmark", "count": 4}, {"name": "Norway", "count": 4}], "cities": [{"city": "New York", "state": "New York", "country": "United States", "count": 28}, {"city": "San Francisco", "state": "California", "country": "United States", "count": 28}, {"city": "Toronto", "state": "Ontario", "country": "Canada", "count": 16}, {"city": "Dover", "state": "Delaware", "country": "United States", "count": 15}, {"city": "Wilmington", "state": "Delaware", "country": "United States", "count": 13}, {"city": "Vancouver", "state": "British Columbia", "country": "Canada", "count": 11}, {"city": "Newark", "state": "Delaware", "country": "United States", "count": 10}, {"city": "Sheridan", "state": "Wyoming", "country": "United States", "count": 9}, {"city": "Seattle", "state": "Washington", "country": "United States", "count": 9}, {"city": "Boston", "state": "Massachusetts", "country": "United States", "count": 9}, {"city": "San Jose", "state": "California", "country": "United States", "count": 7}, {"city": "Victoria", "state": "British Columbia", "country": "Canada", "count": 7}, {"city": "San Diego", "state": "California", "country": "United States", "count": 7}, {"city": "Austin", "state": "Texas", "country": "United States", "count": 6}, {"city": "Atlanta", "state": "Georgia", "country": "United States", "count": 6}], "asia": [{"region": "Hanoi", "country": "Vietnam", "count": 83}, {"region": "Singapore", "country": "Singapore", "count": 28}, {"region": "Gujarat", "country": "India", "count": 24}, {"region": "Karnataka", "country": "India", "count": 24}, {"region": "Maharashtra", "country": "India", "count": 21}, {"region": "Delhi", "country": "India", "count": 11}, {"region": "Haryana", "country": "India", "count": 11}, {"region": "Ho Chi Minh", "country": "Vietnam", "count": 11}, {"region": "Thai Nguyen", "country": "Vietnam", "count": 7}, {"region": "Kerala", "country": "India", "count": 6}, {"region": "Uttar Pradesh", "country": "India", "count": 6}, {"region": "Punjab", "country": "India", "count": 5}, {"region": "Tamil Nadu", "country": "India", "count": 4}, {"region": "Rajasthan", "country": "India", "count": 4}, {"region": "Chandigarh", "country": "India", "count": 2}], "europeTotal": 233, "naTotal": 465, "asiaTotal": 255, "countryCount": 69}};
+
+        let currentFilter = 'all';
+        let markers = L.layerGroup();
+        let countriesLayer = null;
+
+        // Color based on count - filter-aware thresholds
+        function getDotColor(count, filter) {
+            if (filter === 'top') {
+                // >50 reviews: very low thresholds for better differentiation
+                if (count > 40) return '#2E265F';  // Red for high
+                if (count >= 10) return '#66BBDD';  // Olive/yellow for medium
+                return '#B3CABD';  // Black for low
+            } else if (filter === 'reviewed') {
+                // ≥1 review: medium thresholds
+                if (count > 200) return '#2E265F';
+                if (count >= 40) return '#66BBDD';
+                return '#B3CABD';
+            } else {
+                // All: original thresholds
+                if (count > 500) return '#2E265F';
+                if (count >= 50) return '#66BBDD';
+                return '#B3CABD';
+            }
+        }
+
+        function getDotRadius(count, filter) {
+            if (filter === 'top') {
+                if (count > 60) return 11;
+                if (count > 30) return 9;
+                if (count > 15) return 7;
+                if (count > 5) return 6;
+                return 5;
+            } else if (filter === 'reviewed') {
+                if (count > 300) return 10;
+                if (count > 150) return 8;
+                if (count > 75) return 7;
+                if (count > 30) return 6;
+                return 5;
+            } else {
+                if (count > 1000) return 10;
+                if (count > 500) return 8;
+                if (count > 100) return 7;
+                if (count > 50) return 6;
+                return 5;
+            }
+        }
+
+        // Europe regional map - filter-aware thresholds
+        function getEuropeDotColor(count, filter) {
+            if (filter === 'top') {
+                // >50 reviews: very low thresholds
+                if (count > 30) return '#2E265F';
+                if (count >= 8) return '#66BBDD';
+                return '#B3CABD';
+            } else if (filter === 'reviewed') {
+                // ≥1 review: medium thresholds
+                if (count > 150) return '#2E265F';
+                if (count >= 40) return '#66BBDD';
+                return '#B3CABD';
+            } else {
+                // All: original thresholds
+                if (count > 200) return '#2E265F';
+                if (count >= 50) return '#66BBDD';
+                return '#B3CABD';
+            }
+        }
+
+        function getEuropeDotRadius(count, filter) {
+            if (filter === 'top') {
+                if (count > 40) return 12;
+                if (count > 20) return 10;
+                if (count > 10) return 8;
+                if (count > 5) return 6;
+                return 5;
+            } else if (filter === 'reviewed') {
+                if (count > 200) return 12;
+                if (count > 100) return 10;
+                if (count > 50) return 8;
+                if (count > 25) return 6;
+                return 5;
+            } else {
+                if (count > 400) return 12;
+                if (count > 200) return 10;
+                if (count > 100) return 8;
+                if (count > 50) return 7;
+                return 5;
+            }
+        }
+
+        // North America regional map - filter-aware thresholds
+        function getNADotColor(count, filter) {
+            if (filter === 'top') {
+                if (count > 25) return '#2E265F';
+                if (count >= 8) return '#66BBDD';
+                return '#B3CABD';
+            } else if (filter === 'reviewed') {
+                if (count > 150) return '#2E265F';
+                if (count >= 50) return '#66BBDD';
+                return '#B3CABD';
+            } else {
+                if (count > 300) return '#2E265F';
+                if (count >= 80) return '#66BBDD';
+                return '#B3CABD';
+            }
+        }
+
+        function getNADotRadius(count, filter) {
+            if (filter === 'top') {
+                if (count > 35) return 12;
+                if (count > 18) return 10;
+                if (count > 10) return 8;
+                if (count > 5) return 6;
+                return 5;
+            } else if (filter === 'reviewed') {
+                if (count > 200) return 12;
+                if (count > 100) return 10;
+                if (count > 50) return 8;
+                if (count > 25) return 6;
+                return 5;
+            } else {
+                if (count > 500) return 12;
+                if (count > 200) return 10;
+                if (count > 100) return 8;
+                if (count > 50) return 6;
+                return 5;
+            }
+        }
+
+        // Asia regional map - filter-aware thresholds
+        function getAsiaDotColor(count, filter) {
+            if (filter === 'top') {
+                if (count > 15) return '#2E265F';
+                if (count >= 5) return '#66BBDD';
+                return '#B3CABD';
+            } else if (filter === 'reviewed') {
+                if (count > 100) return '#2E265F';
+                if (count >= 30) return '#66BBDD';
+                return '#B3CABD';
+            } else {
+                if (count > 150) return '#2E265F';
+                if (count >= 50) return '#66BBDD';
+                return '#B3CABD';
+            }
+        }
+
+        function getAsiaDotRadius(count, filter) {
+            if (filter === 'top') {
+                if (count > 20) return 11;
+                if (count > 10) return 9;
+                if (count > 5) return 7;
+                if (count > 2) return 6;
+                return 5;
+            } else if (filter === 'reviewed') {
+                if (count > 100) return 11;
+                if (count > 50) return 9;
+                if (count > 25) return 7;
+                if (count > 10) return 6;
+                return 5;
+            } else {
+                if (count > 150) return 11;
+                if (count > 100) return 9;
+                if (count > 50) return 7;
+                if (count > 20) return 6;
+                return 5;
+            }
+        }
+
+        // Initialize map
+        const map = L.map('map', {
+            center: [25, 0],
+            zoom: 2,
+            minZoom: 2,
+            maxZoom: 6,
+            zoomControl: true,
+            attributionControl: true,
+            scrollWheelZoom: false  // Disable scroll zoom so page can scroll
+        });
+
+        // Load GeoJSON for world countries (solid teal fill)
+        fetch('https://raw.githubusercontent.com/datasets/geo-countries/master/data/countries.geojson')
+            .then(response => response.json())
+            .then(data => {
+                countriesLayer = L.geoJSON(data, {
+                    style: {
+                        fillColor: '#576CA8',
+                        fillOpacity: 1,
+                        color: '#ffffff',  // Border same as background
+                        weight: 0.5
+                    },
+                    pane: 'overlayPane'  // Countries below markers
+                }).addTo(map);
+            })
+            .catch(err => console.warn('Could not load GeoJSON overlay:', err));
+
+        markers.addTo(map);
+
+        function updateMap(data, filter) {
+            markers.clearLayers();
+
+            if (data.length === 0) return;
+
+            // Sort by count (smaller first so bigger ones are on top)
+            data.sort((a, b) => a.count - b.count);
+
+            data.forEach(item => {
+                const color = getDotColor(item.count, filter);
+                const radius = getDotRadius(item.count, filter);
+
+                const marker = L.circleMarker([item.lat, item.lng], {
+                    radius: radius,
+                    fillColor: color,
+                    color: color,
+                    weight: 0,
+                    fillOpacity: 1,
+                    pane: 'markerPane'  // Ensure markers are on top
+                });
+
+                // Popup on click
+                marker.bindPopup(`
+                    <div style="text-align: center; min-width: 120px;">
+                        <strong style="font-size: 1.1em;">${item.name}</strong><br>
+                        <span style="font-size: 1.3em; color: #576CA8; font-weight: bold;">${item.count.toLocaleString()}</span><br>
+                        <span style="color: #888; font-size: 0.9em;">developers</span>
+                    </div>
+                `);
+
+                markers.addLayer(marker);
+            });
+        }
+
+        function updateRanking(filter) {
+            const countries = tableData[filter].countries;
+            const rankingDiv = document.getElementById('ranking');
+
+            rankingDiv.innerHTML = countries.map((item, i) => `
+                <div class="ranking-item">
+                    <span class="ranking-pos">${i + 1}.</span>
+                    <span class="ranking-name">${item.name}</span>
+                    <span class="ranking-count">${item.count.toLocaleString()}</span>
+                </div>
+            `).join('');
+        }
+
+        function updateStats(data, filter) {
+            const totalDevs = data.reduce((sum, d) => sum + d.count, 0);
+            document.getElementById('stat-devs').textContent = totalDevs.toLocaleString();
+            document.getElementById('stat-countries').textContent = tableData[filter].countryCount;
+        }
+
+        function updateTables(filter) {
+            const data = tableData[filter];
+            const europeTotal = data.europeTotal || 1;
+            const naTotal = data.naTotal || 1;
+            const asiaTotal = data.asiaTotal || 1;
+
+            // Update Europe table with percentage
+            const europeBody = document.getElementById('table-europe');
+            europeBody.innerHTML = data.europe.map((c, i) => {
+                const pct = ((c.count / europeTotal) * 100).toFixed(1);
+                return `<tr><td class="rank">${i + 1}</td><td>${c.name}</td><td class="count">${c.count.toLocaleString()}</td><td class="pct">${pct}%</td></tr>`;
+            }).join('');
+
+            // Update cities table with percentage
+            const citiesBody = document.getElementById('table-cities');
+            citiesBody.innerHTML = data.cities.map((c, i) => {
+                const pct = ((c.count / naTotal) * 100).toFixed(1);
+                return `<tr><td class="rank">${i + 1}</td><td>${c.city}</td><td>${c.state}</td><td class="count">${c.count.toLocaleString()}</td><td class="pct">${pct}%</td></tr>`;
+            }).join('');
+
+            // Update Asia table with percentage
+            const asiaBody = document.getElementById('table-asia');
+            asiaBody.innerHTML = data.asia.map((c, i) => {
+                const pct = ((c.count / asiaTotal) * 100).toFixed(1);
+                return `<tr><td class="rank">${i + 1}</td><td>${c.region}</td><td>${c.country}</td><td class="count">${c.count.toLocaleString()}</td><td class="pct">${pct}%</td></tr>`;
+            }).join('');
+        }
+
+        function setFilter(filter) {
+            currentFilter = filter;
+
+            // Update button styles
+            document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+            document.getElementById('btn-' + filter).classList.add('active');
+
+            // Update map and sidebar
+            const data = datasets[filter];
+            updateMap(data, filter);
+            updateRanking(filter);
+            updateStats(data, filter);
+
+            // Update tables
+            updateTables(filter);
+        }
+
+        // Initial load
+        setFilter('all');
+
+        // Initialize Europe mini map
+        const europeMap = L.map('europe-map', {
+            center: [54, 15],
+            zoom: 3,
+            minZoom: 3,
+            maxZoom: 5,
+            zoomControl: true,
+            attributionControl: false,
+            scrollWheelZoom: false
+        });
+
+        let europeCountriesLayer = null;
+        let europeMarkers = L.layerGroup().addTo(europeMap);
+
+        fetch('https://raw.githubusercontent.com/datasets/geo-countries/master/data/countries.geojson')
+            .then(response => response.json())
+            .then(data => {
+                europeCountriesLayer = L.geoJSON(data, {
+                    style: {
+                        fillColor: '#576CA8',
+                        fillOpacity: 1,
+                        color: '#ffffff',
+                        weight: 0.5
+                    }
+                }).addTo(europeMap);
+
+                // Add markers for European countries
+                updateEuropeMarkers('all');
+            })
+            .catch(err => {
+                console.warn('Could not load Europe GeoJSON overlay:', err);
+                updateEuropeMarkers('all');
+            });
+
+        function updateEuropeMarkers(filter) {
+            europeMarkers.clearLayers();
+            const data = datasets[filter];
+
+            // European country codes
+            const europeCodes = ['GB', 'DE', 'FR', 'NL', 'ES', 'IT', 'PL', 'SE', 'CH', 'BE', 'AT', 'PT', 'DK', 'NO', 'FI', 'IE', 'CZ', 'RO', 'HU', 'GR', 'LT', 'LV', 'EE', 'SK', 'SI', 'HR', 'BG', 'RS', 'LU', 'MT', 'CY', 'IS', 'UA', 'BY', 'MD', 'MK', 'BA', 'AL', 'ME', 'XK'];
+
+            data.filter(d => europeCodes.includes(d.code)).forEach(item => {
+                const color = getEuropeDotColor(item.count, filter);
+                const radius = getEuropeDotRadius(item.count, filter);
+
+                const marker = L.circleMarker([item.lat, item.lng], {
+                    radius: radius,
+                    fillColor: color,
+                    color: color,
+                    weight: 0,
+                    fillOpacity: 1
+                });
+
+                marker.bindPopup(`
+                    <div style="text-align: center;">
+                        <strong>${item.name}</strong><br>
+                        <span style="color: #576CA8; font-weight: bold;">${item.count.toLocaleString()}</span> devs
+                    </div>
+                `);
+
+                europeMarkers.addLayer(marker);
+            });
+        }
+
+        // Initialize North America mini map
+        const naMap = L.map('northamerica-map', {
+            center: [45, -100],
+            zoom: 3,
+            minZoom: 3,
+            maxZoom: 5,
+            zoomControl: true,
+            attributionControl: false,
+            scrollWheelZoom: false
+        });
+
+        let naCountriesLayer = null;
+        let naMarkers = L.layerGroup().addTo(naMap);
+
+        fetch('https://raw.githubusercontent.com/datasets/geo-countries/master/data/countries.geojson')
+            .then(response => response.json())
+            .then(data => {
+                naCountriesLayer = L.geoJSON(data, {
+                    style: {
+                        fillColor: '#576CA8',
+                        fillOpacity: 1,
+                        color: '#ffffff',
+                        weight: 0.5
+                    }
+                }).addTo(naMap);
+
+                // Add markers for US/Canada states
+                updateNAMarkers('all');
+            })
+            .catch(err => {
+                console.warn('Could not load NA GeoJSON overlay:', err);
+                updateNAMarkers('all');
+            });
+
+        function updateNAMarkers(filter) {
+            naMarkers.clearLayers();
+            const data = datasets[filter];
+
+            // US and Canada codes
+            data.filter(d => d.code === 'US' || d.code === 'CA').forEach(item => {
+                const color = getNADotColor(item.count, filter);
+                const radius = getNADotRadius(item.count, filter);
+
+                const marker = L.circleMarker([item.lat, item.lng], {
+                    radius: radius,
+                    fillColor: color,
+                    color: color,
+                    weight: 0,
+                    fillOpacity: 1
+                });
+
+                marker.bindPopup(`
+                    <div style="text-align: center;">
+                        <strong>${item.name}</strong><br>
+                        <span style="color: #576CA8; font-weight: bold;">${item.count.toLocaleString()}</span> devs
+                    </div>
+                `);
+
+                naMarkers.addLayer(marker);
+            });
+        }
+
+        // Initialize Asia mini map (India, Vietnam, Singapore)
+        const asiaMap = L.map('asia-map', {
+            center: [18, 95],
+            zoom: 3,
+            minZoom: 3,
+            maxZoom: 6,
+            zoomControl: true,
+            attributionControl: false,
+            scrollWheelZoom: false
+        });
+
+        let asiaCountriesLayer = null;
+        let asiaMarkers = L.layerGroup().addTo(asiaMap);
+
+        fetch('https://raw.githubusercontent.com/datasets/geo-countries/master/data/countries.geojson')
+            .then(response => response.json())
+            .then(data => {
+                asiaCountriesLayer = L.geoJSON(data, {
+                    style: {
+                        fillColor: '#576CA8',
+                        fillOpacity: 1,
+                        color: '#ffffff',
+                        weight: 0.5
+                    }
+                }).addTo(asiaMap);
+
+                updateAsiaMarkers('all');
+            })
+            .catch(err => {
+                console.warn('Could not load Asia GeoJSON overlay:', err);
+                updateAsiaMarkers('all');
+            });
+
+        function updateAsiaMarkers(filter) {
+            asiaMarkers.clearLayers();
+            const data = datasets[filter];
+
+            // India, Vietnam, and Singapore
+            const asiaCodes = ['IN', 'VN', 'SG'];
+            data.filter(d => asiaCodes.includes(d.code)).forEach(item => {
+                const color = getAsiaDotColor(item.count, filter);
+                const radius = getAsiaDotRadius(item.count, filter);
+
+                const marker = L.circleMarker([item.lat, item.lng], {
+                    radius: radius,
+                    fillColor: color,
+                    color: color,
+                    weight: 0,
+                    fillOpacity: 1
+                });
+
+                marker.bindPopup(`
+                    <div style="text-align: center;">
+                        <strong>${item.name}</strong><br>
+                        <span style="color: #576CA8; font-weight: bold;">${item.count.toLocaleString()}</span> devs
+                    </div>
+                `);
+
+                asiaMarkers.addLayer(marker);
+            });
+        }
+
+        // Override setFilter to also update mini maps
+        const originalSetFilter = setFilter;
+        setFilter = function(filter) {
+            originalSetFilter(filter);
+            updateEuropeMarkers(filter);
+            updateNAMarkers(filter);
+            updateAsiaMarkers(filter);
+        };
+    </script>
+</body>
+</html>
