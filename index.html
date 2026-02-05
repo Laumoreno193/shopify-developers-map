@@ -8,19 +8,24 @@
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-            background: #EDF3F4;
-            color: #171330;
+            font-family: Calibri, 'Segoe UI', sans-serif;
+            background: #ECF1F8;
+            color: #02020A;
         }
 
         .header {
-            background: linear-gradient(135deg, #576CA8 0%, #2E265F 100%);
+            background: #05204A;
             color: white;
             padding: 15px 30px;
-            box-shadow: 0 2px 10px rgba(46,38,95,0.2);
+            box-shadow: 0 2px 10px rgba(5,32,74,0.3);
+            border-bottom: 3px solid #8FBC94;
         }
-        .header h1 { font-size: 1.6em; margin-bottom: 3px; }
-        .header p { opacity: 0.9; font-size: 0.9em; }
+        .header h1 {
+            font-family: Georgia, 'Times New Roman', serif;
+            font-size: 1.6em;
+            margin-bottom: 3px;
+        }
+        .header p { color: #7899D4; font-size: 0.9em; }
 
         /* Global filter bar */
         .filter-bar {
@@ -54,12 +59,12 @@
             transition: all 0.2s;
         }
         .filter-bar .filter-btn:hover {
-            border-color: #576CA8;
-            background: #EDF3F4;
+            border-color: #4A6F34;
+            background: #EDF4EA;
         }
         .filter-bar .filter-btn.active {
-            border-color: #576CA8;
-            background: linear-gradient(135deg, #576CA8 0%, #2E265F 100%);
+            border-color: #05204A;
+            background: #05204A;
             color: white;
         }
         .filter-bar .filter-btn .count {
@@ -86,14 +91,16 @@
         }
 
         .stats-section {
-            background: #f8f9fa;
+            background: #EDF4EA;
             border-radius: 10px;
             padding: 15px;
             margin-bottom: 20px;
+            border-left: 4px solid #4A6F34;
         }
         .stats-section h3 {
+            font-family: Georgia, 'Times New Roman', serif;
             font-size: 0.85em;
-            color: #666;
+            color: #05204A;
             margin-bottom: 10px;
         }
         .stat-grid {
@@ -108,9 +115,10 @@
             border-radius: 8px;
         }
         .stat-number {
+            font-family: Georgia, 'Times New Roman', serif;
             font-size: 1.5em;
             font-weight: bold;
-            color: #576CA8;
+            color: #05204A;
         }
         .stat-label {
             font-size: 0.75em;
@@ -121,15 +129,16 @@
             margin-top: 15px;
         }
         .ranking-section h3 {
+            font-family: Georgia, 'Times New Roman', serif;
             font-size: 0.85em;
-            color: #666;
+            color: #05204A;
             margin-bottom: 10px;
         }
         .ranking-item {
             display: flex;
             justify-content: space-between;
             padding: 8px 0;
-            border-bottom: 1px solid #eee;
+            border-bottom: 1px solid #8FBC94;
             font-size: 0.9em;
         }
         .ranking-item:last-child { border-bottom: none; }
@@ -141,18 +150,20 @@
         .ranking-name { flex: 1; }
         .ranking-count {
             font-weight: bold;
-            color: #576CA8;
+            color: #05204A;
         }
 
         .legend {
             margin-top: 20px;
             padding: 15px;
-            background: #f8f9fa;
+            background: #EDF4EA;
             border-radius: 10px;
+            border-left: 4px solid #4A6F34;
         }
         .legend h4 {
+            font-family: Georgia, 'Times New Roman', serif;
             font-size: 0.8em;
-            color: #666;
+            color: #05204A;
             margin-bottom: 10px;
         }
         .legend-items {
@@ -193,11 +204,12 @@
         /* Tables section */
         .tables-section {
             padding: 40px 30px;
-            background: #E2EFF3;
+            background: #ECF1F8;
         }
         .tables-section h2 {
+            font-family: Georgia, 'Times New Roman', serif;
             text-align: center;
-            color: #333;
+            color: #05204A;
             margin-bottom: 30px;
             font-size: 1.6em;
         }
@@ -221,9 +233,11 @@
             border-radius: 12px;
             box-shadow: 0 2px 10px rgba(0,0,0,0.08);
             overflow: hidden;
+            border: 1px solid #8FBC94;
         }
         .table-card h3 {
-            background: linear-gradient(135deg, #576CA8 0%, #2E265F 100%);
+            font-family: Georgia, 'Times New Roman', serif;
+            background: #05204A;
             color: white;
             padding: 12px 15px;
             margin: 0;
@@ -232,29 +246,33 @@
         .table-card th, .table-card td {
             padding: 6px 10px;
             text-align: left;
-            border-bottom: 1px solid #eee;
+            border-bottom: 1px solid #8FBC94;
             font-size: 0.8em;
         }
         .table-card th {
-            background: #f8f9fa;
+            font-family: Georgia, 'Times New Roman', serif;
+            background: #05204A;
             font-weight: 600;
-            color: #666;
+            color: white;
             font-size: 0.7em;
             text-transform: uppercase;
         }
         .table-card tr:last-child td {
             border-bottom: none;
         }
+        .table-card tbody tr:nth-child(even) {
+            background: #EEF5EF;
+        }
         .table-card tr:hover {
-            background: #f8f9fa;
+            background: #EDF4EA;
         }
         .table-card .rank {
-            color: #999;
+            color: #7899D4;
             font-weight: 500;
         }
         .table-card .count {
             font-weight: bold;
-            color: #576CA8;
+            color: #05204A;
             text-align: right;
             white-space: nowrap;
         }
@@ -289,9 +307,11 @@
             overflow: hidden;
             display: flex;
             flex-direction: column;
+            border: 1px solid #8FBC94;
         }
         .mini-map-card h3 {
-            background: linear-gradient(135deg, #576CA8 0%, #2E265F 100%);
+            font-family: Georgia, 'Times New Roman', serif;
+            background: #05204A;
             color: white;
             padding: 12px 15px;
             margin: 0;
@@ -306,138 +326,6 @@
             .region-section {
                 grid-template-columns: 1fr;
             }
-        }
-
-        /* Event Locations Section */
-        .events-section {
-            padding: 40px 30px;
-            background: linear-gradient(180deg, #E2EFF3 0%, #EDF3F4 100%);
-        }
-        .events-section h2 {
-            text-align: center;
-            color: #333;
-            margin-bottom: 10px;
-            font-size: 1.6em;
-        }
-        .events-section .section-subtitle {
-            text-align: center;
-            color: #666;
-            margin-bottom: 30px;
-            font-size: 0.95em;
-        }
-        .tiers-container {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
-            gap: 25px;
-            max-width: 1400px;
-            margin: 0 auto 30px auto;
-        }
-        .tier-card {
-            background: white;
-            border-radius: 12px;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
-            overflow: hidden;
-            transition: transform 0.2s;
-        }
-        .tier-card:hover {
-            transform: translateY(-3px);
-        }
-        .tier-card.tier-1 .tier-header {
-            background: linear-gradient(135deg, #F8CA71 0%, #e6a83a 100%);
-            color: #171330;
-        }
-        .tier-card.tier-2 .tier-header {
-            background: linear-gradient(135deg, #576CA8 0%, #2E265F 100%);
-        }
-        .tier-card.tier-3 .tier-header {
-            background: linear-gradient(135deg, #B3CABD 0%, #8aa896 100%);
-            color: #171330;
-        }
-        .tier-header {
-            color: white;
-            padding: 15px 20px;
-        }
-        .tier-header h3 {
-            margin: 0 0 5px 0;
-            font-size: 1.1em;
-        }
-        .tier-header p {
-            margin: 0;
-            opacity: 0.9;
-            font-size: 0.85em;
-        }
-        .tier-content {
-            padding: 20px;
-        }
-        .city-item {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 12px 15px;
-            background: #f8f9fa;
-            border-radius: 8px;
-            margin-bottom: 10px;
-        }
-        .city-item:last-child {
-            margin-bottom: 0;
-        }
-        .city-info {
-            flex: 1;
-        }
-        .city-name {
-            font-weight: 600;
-            color: #333;
-            font-size: 1em;
-        }
-        .city-country {
-            color: #888;
-            font-size: 0.85em;
-        }
-        .city-stats {
-            text-align: right;
-        }
-        .city-devs {
-            font-weight: bold;
-            color: #576CA8;
-            font-size: 1.1em;
-        }
-        .city-devs-label {
-            color: #888;
-            font-size: 0.75em;
-        }
-        .event-summary {
-            max-width: 1000px;
-            margin: 30px auto 0 auto;
-            background: white;
-            border-radius: 12px;
-            padding: 25px 30px;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
-        }
-        .event-summary h3 {
-            color: #333;
-            margin-bottom: 15px;
-            font-size: 1.1em;
-        }
-        .summary-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 20px;
-        }
-        .summary-item {
-            text-align: center;
-            padding: 15px;
-            background: #f8f9fa;
-            border-radius: 8px;
-        }
-        .summary-number {
-            font-size: 2em;
-            font-weight: bold;
-            color: #576CA8;
-        }
-        .summary-label {
-            color: #666;
-            font-size: 0.85em;
-            margin-top: 5px;
         }
     </style>
 </head>
@@ -609,176 +497,6 @@
         </div>
     </div>
 
-    <!-- Recommended Event Locations Section -->
-    <div class="events-section">
-        <h2>Recommended Event Locations</h2>
-        <p class="section-subtitle">Strategic cities for Shopify developer events based on developer concentration analysis</p>
-
-        <div class="tiers-container">
-            <!-- Tier 1: Primary Markets -->
-            <div class="tier-card tier-1">
-                <div class="tier-header">
-                    <h3>Tier 1: Primary Markets</h3>
-                    <p>Highest developer concentration - Maximum reach</p>
-                </div>
-                <div class="tier-content">
-                    <div class="city-item">
-                        <div class="city-info">
-                            <div class="city-name">London</div>
-                            <div class="city-country">United Kingdom</div>
-                        </div>
-                        <div class="city-stats">
-                            <div class="city-devs">246</div>
-                            <div class="city-devs-label">developers</div>
-                        </div>
-                    </div>
-                    <div class="city-item">
-                        <div class="city-info">
-                            <div class="city-name">Hanoi</div>
-                            <div class="city-country">Vietnam</div>
-                        </div>
-                        <div class="city-stats">
-                            <div class="city-devs">215</div>
-                            <div class="city-devs-label">developers</div>
-                        </div>
-                    </div>
-                    <div class="city-item">
-                        <div class="city-info">
-                            <div class="city-name">San Francisco</div>
-                            <div class="city-country">United States</div>
-                        </div>
-                        <div class="city-stats">
-                            <div class="city-devs">166</div>
-                            <div class="city-devs-label">developers</div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Tier 2: Strategic Growth Markets -->
-            <div class="tier-card tier-2">
-                <div class="tier-header">
-                    <h3>Tier 2: Strategic Growth Markets</h3>
-                    <p>Strong developer presence - High growth potential</p>
-                </div>
-                <div class="tier-content">
-                    <div class="city-item">
-                        <div class="city-info">
-                            <div class="city-name">Ho Chi Minh City</div>
-                            <div class="city-country">Vietnam</div>
-                        </div>
-                        <div class="city-stats">
-                            <div class="city-devs">146</div>
-                            <div class="city-devs-label">developers</div>
-                        </div>
-                    </div>
-                    <div class="city-item">
-                        <div class="city-info">
-                            <div class="city-name">Singapore</div>
-                            <div class="city-country">Singapore</div>
-                        </div>
-                        <div class="city-stats">
-                            <div class="city-devs">143</div>
-                            <div class="city-devs-label">developers</div>
-                        </div>
-                    </div>
-                    <div class="city-item">
-                        <div class="city-info">
-                            <div class="city-name">Bangalore</div>
-                            <div class="city-country">India</div>
-                        </div>
-                        <div class="city-stats">
-                            <div class="city-devs">120</div>
-                            <div class="city-devs-label">developers</div>
-                        </div>
-                    </div>
-                    <div class="city-item">
-                        <div class="city-info">
-                            <div class="city-name">New York</div>
-                            <div class="city-country">United States</div>
-                        </div>
-                        <div class="city-stats">
-                            <div class="city-devs">119</div>
-                            <div class="city-devs-label">developers</div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Tier 3: Emerging Markets -->
-            <div class="tier-card tier-3">
-                <div class="tier-header">
-                    <h3>Tier 3: Emerging Markets</h3>
-                    <p>Growing communities - Future expansion opportunities</p>
-                </div>
-                <div class="tier-content">
-                    <div class="city-item">
-                        <div class="city-info">
-                            <div class="city-name">Barcelona</div>
-                            <div class="city-country">Spain</div>
-                        </div>
-                        <div class="city-stats">
-                            <div class="city-devs">32</div>
-                            <div class="city-devs-label">developers</div>
-                        </div>
-                    </div>
-                    <div class="city-item">
-                        <div class="city-info">
-                            <div class="city-name">Sydney</div>
-                            <div class="city-country">Australia</div>
-                        </div>
-                        <div class="city-stats">
-                            <div class="city-devs">98</div>
-                            <div class="city-devs-label">developers</div>
-                        </div>
-                    </div>
-                    <div class="city-item">
-                        <div class="city-info">
-                            <div class="city-name">Toronto</div>
-                            <div class="city-country">Canada</div>
-                        </div>
-                        <div class="city-stats">
-                            <div class="city-devs">211</div>
-                            <div class="city-devs-label">developers</div>
-                        </div>
-                    </div>
-                    <div class="city-item">
-                        <div class="city-info">
-                            <div class="city-name">Berlin</div>
-                            <div class="city-country">Germany</div>
-                        </div>
-                        <div class="city-stats">
-                            <div class="city-devs">77</div>
-                            <div class="city-devs-label">developers</div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="event-summary">
-            <h3>Geographic Coverage Summary</h3>
-            <div class="summary-grid">
-                <div class="summary-item">
-                    <div class="summary-number">114</div>
-                    <div class="summary-label">Countries with Developers</div>
-                </div>
-                <div class="summary-item">
-                    <div class="summary-number">9,927</div>
-                    <div class="summary-label">Total Developers</div>
-                </div>
-                <div class="summary-item">
-                    <div class="summary-number">5</div>
-                    <div class="summary-label">Continents Covered</div>
-                </div>
-                <div class="summary-item">
-                    <div class="summary-number">10</div>
-                    <div class="summary-label">Recommended Cities</div>
-                </div>
-            </div>
-        </div>
-    </div>
-
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <script>
         // Map data
@@ -799,19 +517,19 @@
         function getDotColor(count, filter) {
             if (filter === 'top') {
                 // >50 reviews: very low thresholds for better differentiation
-                if (count > 40) return '#2E265F';  // Red for high
-                if (count >= 10) return '#66BBDD';  // Olive/yellow for medium
-                return '#B3CABD';  // Black for low
+                if (count > 40) return '#05204A';  // Red for high
+                if (count >= 10) return '#4A6F34';  // Olive/yellow for medium
+                return '#7899D4';  // Black for low
             } else if (filter === 'reviewed') {
                 // ≥1 review: medium thresholds
-                if (count > 200) return '#2E265F';
-                if (count >= 40) return '#66BBDD';
-                return '#B3CABD';
+                if (count > 200) return '#05204A';
+                if (count >= 40) return '#4A6F34';
+                return '#7899D4';
             } else {
                 // All: original thresholds
-                if (count > 500) return '#2E265F';
-                if (count >= 50) return '#66BBDD';
-                return '#B3CABD';
+                if (count > 500) return '#05204A';
+                if (count >= 50) return '#4A6F34';
+                return '#7899D4';
             }
         }
 
@@ -841,19 +559,19 @@
         function getEuropeDotColor(count, filter) {
             if (filter === 'top') {
                 // >50 reviews: very low thresholds
-                if (count > 30) return '#2E265F';
-                if (count >= 8) return '#66BBDD';
-                return '#B3CABD';
+                if (count > 30) return '#05204A';
+                if (count >= 8) return '#4A6F34';
+                return '#7899D4';
             } else if (filter === 'reviewed') {
                 // ≥1 review: medium thresholds
-                if (count > 150) return '#2E265F';
-                if (count >= 40) return '#66BBDD';
-                return '#B3CABD';
+                if (count > 150) return '#05204A';
+                if (count >= 40) return '#4A6F34';
+                return '#7899D4';
             } else {
                 // All: original thresholds
-                if (count > 200) return '#2E265F';
-                if (count >= 50) return '#66BBDD';
-                return '#B3CABD';
+                if (count > 200) return '#05204A';
+                if (count >= 50) return '#4A6F34';
+                return '#7899D4';
             }
         }
 
@@ -882,17 +600,17 @@
         // North America regional map - filter-aware thresholds
         function getNADotColor(count, filter) {
             if (filter === 'top') {
-                if (count > 25) return '#2E265F';
-                if (count >= 8) return '#66BBDD';
-                return '#B3CABD';
+                if (count > 25) return '#05204A';
+                if (count >= 8) return '#4A6F34';
+                return '#7899D4';
             } else if (filter === 'reviewed') {
-                if (count > 150) return '#2E265F';
-                if (count >= 50) return '#66BBDD';
-                return '#B3CABD';
+                if (count > 150) return '#05204A';
+                if (count >= 50) return '#4A6F34';
+                return '#7899D4';
             } else {
-                if (count > 300) return '#2E265F';
-                if (count >= 80) return '#66BBDD';
-                return '#B3CABD';
+                if (count > 300) return '#05204A';
+                if (count >= 80) return '#4A6F34';
+                return '#7899D4';
             }
         }
 
@@ -921,17 +639,17 @@
         // Asia regional map - filter-aware thresholds
         function getAsiaDotColor(count, filter) {
             if (filter === 'top') {
-                if (count > 15) return '#2E265F';
-                if (count >= 5) return '#66BBDD';
-                return '#B3CABD';
+                if (count > 15) return '#05204A';
+                if (count >= 5) return '#4A6F34';
+                return '#7899D4';
             } else if (filter === 'reviewed') {
-                if (count > 100) return '#2E265F';
-                if (count >= 30) return '#66BBDD';
-                return '#B3CABD';
+                if (count > 100) return '#05204A';
+                if (count >= 30) return '#4A6F34';
+                return '#7899D4';
             } else {
-                if (count > 150) return '#2E265F';
-                if (count >= 50) return '#66BBDD';
-                return '#B3CABD';
+                if (count > 150) return '#05204A';
+                if (count >= 50) return '#4A6F34';
+                return '#7899D4';
             }
         }
 
@@ -974,9 +692,9 @@
             .then(data => {
                 countriesLayer = L.geoJSON(data, {
                     style: {
-                        fillColor: '#576CA8',
+                        fillColor: '#8FBC94',
                         fillOpacity: 1,
-                        color: '#ffffff',  // Border same as background
+                        color: '#ffffff',
                         weight: 0.5
                     },
                     pane: 'overlayPane'  // Countries below markers
@@ -1011,7 +729,7 @@
                 marker.bindPopup(`
                     <div style="text-align: center; min-width: 120px;">
                         <strong style="font-size: 1.1em;">${item.name}</strong><br>
-                        <span style="font-size: 1.3em; color: #576CA8; font-weight: bold;">${item.count.toLocaleString()}</span><br>
+                        <span style="font-size: 1.3em; color: #05204A; font-weight: bold;">${item.count.toLocaleString()}</span><br>
                         <span style="color: #888; font-size: 0.9em;">developers</span>
                     </div>
                 `);
@@ -1106,7 +824,7 @@
             .then(data => {
                 europeCountriesLayer = L.geoJSON(data, {
                     style: {
-                        fillColor: '#576CA8',
+                        fillColor: '#8FBC94',
                         fillOpacity: 1,
                         color: '#ffffff',
                         weight: 0.5
@@ -1143,7 +861,7 @@
                 marker.bindPopup(`
                     <div style="text-align: center;">
                         <strong>${item.name}</strong><br>
-                        <span style="color: #576CA8; font-weight: bold;">${item.count.toLocaleString()}</span> devs
+                        <span style="color: #05204A; font-weight: bold;">${item.count.toLocaleString()}</span> devs
                     </div>
                 `);
 
@@ -1170,7 +888,7 @@
             .then(data => {
                 naCountriesLayer = L.geoJSON(data, {
                     style: {
-                        fillColor: '#576CA8',
+                        fillColor: '#8FBC94',
                         fillOpacity: 1,
                         color: '#ffffff',
                         weight: 0.5
@@ -1205,7 +923,7 @@
                 marker.bindPopup(`
                     <div style="text-align: center;">
                         <strong>${item.name}</strong><br>
-                        <span style="color: #576CA8; font-weight: bold;">${item.count.toLocaleString()}</span> devs
+                        <span style="color: #05204A; font-weight: bold;">${item.count.toLocaleString()}</span> devs
                     </div>
                 `);
 
@@ -1232,7 +950,7 @@
             .then(data => {
                 asiaCountriesLayer = L.geoJSON(data, {
                     style: {
-                        fillColor: '#576CA8',
+                        fillColor: '#8FBC94',
                         fillOpacity: 1,
                         color: '#ffffff',
                         weight: 0.5
@@ -1267,7 +985,7 @@
                 marker.bindPopup(`
                     <div style="text-align: center;">
                         <strong>${item.name}</strong><br>
-                        <span style="color: #576CA8; font-weight: bold;">${item.count.toLocaleString()}</span> devs
+                        <span style="color: #05204A; font-weight: bold;">${item.count.toLocaleString()}</span> devs
                     </div>
                 `);
 
